@@ -35,7 +35,7 @@ namespace N9_QLCAFE
             ddlDanhMucLoc.Items.Clear();
             ddlDanhMucForm.Items.Clear();
 
-            ddlDanhMucLoc.Items.Add(new ListItem("-- Tất cả danh mục (F10) --", "0"));
+            ddlDanhMucLoc.Items.Add(new ListItem("Tất cả danh mục", "0"));
             ddlDanhMucForm.Items.Add(new ListItem("-- Chọn danh mục --", ""));
 
             using (SqlConnection conn = new SqlConnection(ChuoiKetNoi))

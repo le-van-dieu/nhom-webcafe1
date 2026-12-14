@@ -2,314 +2,459 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="HeadContent" runat="server">
     <style>
-        :root {
-            --cafe-primary: #1e3a8a;
-            --cafe-accent: #3b82f6;
-            --success-soft: #ecfdf5;
-            --success-text: #059669;
-            --warning-soft: #fffbeb;
-            --warning-text: #b45309;
-            --info-soft: #eff6ff;
-            --info-text: #1d4ed8;
-        }
-
-        .stat-card-pro {
-            background: #ffffff;
-            border-radius: 14px;
-            border: 1px solid #e2e8f0;
-            padding: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        .stat-card-pro:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
-        }
-        .stat-icon-pro {
-            width: 52px;
-            height: 52px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-        }
-
         .zone-wrapper {
             background: #ffffff;
             border-radius: 16px;
-            border: 1px solid #e2e8f0;
-            margin-bottom: 24px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            border: 1px solid var(--moc-border);
+            margin-bottom: 1.25rem;
+            box-shadow: var(--shadow-sm);
             overflow: hidden;
         }
         .zone-header-pro {
-            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-            border-bottom: 1px solid #e2e8f0;
-            padding: 16px 24px;
+            background: #f8fbf9;
+            border-bottom: 1px solid var(--moc-border);
+            padding: 0.9rem 1.25rem;
         }
-
         .table-item-card {
-            border-radius: 12px;
-            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            border: 1.5px solid var(--moc-border);
             background: #ffffff;
-            padding: 16px;
+            padding: 0.9rem;
             position: relative;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.18s ease;
             overflow: hidden;
         }
         .table-item-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
         }
-        
-        .table-item-card::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-        }
-        .table-state-empty::before { background-color: #10b981; }
-        .table-state-occupied::before { background-color: #2563eb; }
-        .table-state-reserved::before { background-color: #f59e0b; }
+        .table-state-empty { background: #f3fbf5; border-color: #cde8d6; }
+        .table-state-occupied { background: #f2f7fe; border-color: #c5dcf9; }
+        .table-state-reserved { background: #fef5f5; border-color: #f8cfd2; }
 
-        .badge-soft-empty { background: var(--success-soft); color: var(--success-text); border: 1px solid #a7f3d0; }
-        .badge-soft-occupied { background: var(--info-soft); color: var(--info-text); border: 1px solid #bfdbfe; }
-        .badge-soft-reserved { background: var(--warning-soft); color: var(--warning-text); border: 1px solid #fde68a; }
+        .badge-soft-empty { background: #dff5e7; color: #1e6b43; }
+        .badge-soft-occupied { background: #e1effe; color: #1e5bb8; }
+        .badge-soft-reserved { background: #fee2e2; color: #b91c1c; }
 
         .filter-container {
             background: #ffffff;
-            border-radius: 14px;
-            border: 1px solid #e2e8f0;
-            padding: 12px 20px;
+            border-radius: 16px;
+            border: 1px solid var(--moc-border);
+            padding: 0.75rem 1.15rem;
+        }
+        .nav-pills .nav-link.active {
+            background-color: var(--moc-green) !important;
+            color: #ffffff !important;
         }
     </style>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
-    
+    <% bool isDatBanTab = (Request.QueryString["tab"] ?? "") == "datban"; %>
+
     <!-- THÔNG BÁO HỆ THỐNG -->
     <asp:Panel ID="pnlThongBao" runat="server" Visible="false" CssClass="alert alert-info alert-dismissible fade show" role="alert">
         <asp:Label ID="lblThongBao" runat="server"></asp:Label>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </asp:Panel>
 
-    <!-- HEADER & BUTTONS -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
-        <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 fw-semibold">
-                    <i class="bi bi-shield-check me-1"></i>Hệ Thống Phục Vụ
-                </span>
-                <span class="text-secondary small">• Phân hệ Sơ đồ bàn & Đặt bàn trước</span>
-            </div>
-            <h3 class="fw-bold text-dark mb-0">Quản Lý Sơ Đồ Bàn & Lịch Hẹn Đặt Bàn</h3>
+    <!-- HERO BANNER (MOCKUP 3 & 4) -->
+    <section class="moc-banner">
+        <div class="moc-banner-text">
+            <% if (isDatBanTab) { %>
+                <div class="moc-banner-kicker">Đặt bàn tại</div>
+                <div class="moc-banner-title">Mộc Café 🌿</div>
+                <p class="moc-banner-sub">Quản lý đặt bàn, theo dõi lịch và phục vụ khách chu đáo</p>
+            <% } else { %>
+                <div class="moc-banner-title">Quản lý bàn 🌿</div>
+                <p class="moc-banner-sub">Theo dõi trạng thái bàn, tạo đơn và tối ưu phục vụ tại quán</p>
+            <% } %>
         </div>
-        <div class="d-flex flex-wrap gap-2">
-            <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-toggle="modal" data-bs-target="#modalKhuVuc">
-                <i class="bi bi-layers me-1 text-primary"></i>Khu vực 
-            </button>
-            <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-toggle="modal" data-bs-target="#modalChuyenBan">
-                <i class="bi bi-arrow-left-right me-1 text-warning"></i>Chuyển bàn 
-            </button>
-            <asp:LinkButton runat="server" CssClass="btn btn-outline-primary rounded-3" OnClick="NewTable">
-                <i class="bi bi-plus-square me-1"></i>Thêm bàn 
-            </asp:LinkButton>
-            <asp:LinkButton runat="server" CssClass="btn btn-primary rounded-3 shadow-sm px-3" OnClick="NewReservation">
-                <i class="bi bi-calendar-plus me-1"></i>Tạo đặt bàn mới 
-            </asp:LinkButton>
+        <div class="moc-banner-art">
+            <img src="Content/moc-banner-art.png" alt="" />
         </div>
-    </div>
+    </section>
 
-    <!-- THẺ KPI TỔNG QUAN -->
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-xl-3">
-            <div class="stat-card-pro">
+    <!-- 4 PASTEL KPI CARDS -->
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-3">
+            <div class="kpi-pastel kpi-mint">
+                <div class="kpi-icon-box"><i class="bi bi-grid-1x2"></i></div>
                 <div>
-                    <span class="text-muted small fw-medium">Tổng số bàn quán</span>
-                    <h2 class="fw-bold my-1 text-dark"><asp:Literal ID="litTongBan" runat="server">0</asp:Literal></h2>
-                    <span class="badge bg-light text-secondary border"><asp:Literal ID="litTongKhuVuc" runat="server">0</asp:Literal> Khu vực</span>
+                    <div class="kpi-label"><%: isDatBanTab ? "Tổng đặt bàn hôm nay" : "Tổng số bàn" %></div>
+                    <div class="kpi-value"><asp:Literal ID="litTongBan" runat="server">0</asp:Literal> <%: isDatBanTab ? "lượt" : "bàn" %></div>
+                    <div class="kpi-sub"><asp:Literal ID="litTongKhuVuc" runat="server">0</asp:Literal> khu vực phục vụ</div>
                 </div>
-                <div class="stat-icon-pro bg-light text-secondary">
-                    <i class="bi bi-grid-3x3-gap-fill"></i>
-                </div>
+                <svg class="kpi-svg-art" viewBox="0 0 64 64" fill="none"><rect x="14" y="22" width="36" height="6" rx="3" fill="#52b788"/><path d="M22 28v20M42 28v20M16 48h12M36 48h12" stroke="#2d6a4f" stroke-width="3" stroke-linecap="round"/></svg>
             </div>
         </div>
-        <div class="col-6 col-xl-3">
-            <div class="stat-card-pro">
+        <div class="col-6 col-lg-3">
+            <div class="kpi-pastel kpi-mint">
+                <div class="kpi-icon-box"><i class="bi bi-check-circle"></i></div>
                 <div>
-                    <span class="text-muted small fw-medium">Bàn sẵn sàng (Trống)</span>
-                    <h2 class="fw-bold my-1 text-success"><asp:Literal ID="litBanTrong" runat="server">0</asp:Literal></h2>
-                    <span class="small text-success fw-medium"><i class="bi bi-check-circle me-1"></i>Sẵn sàng đón khách</span>
+                    <div class="kpi-label">Bàn trống</div>
+                    <div class="kpi-value"><asp:Literal ID="litBanTrong" runat="server">0</asp:Literal> bàn</div>
+                    <div class="kpi-sub">Sẵn sàng đón khách</div>
                 </div>
-                <div class="stat-icon-pro bg-success-subtle text-success">
-                    <i class="bi bi-cup-hot-fill"></i>
-                </div>
+                <svg class="kpi-svg-art" viewBox="0 0 64 64" fill="none"><path d="M20 18h24v14H20z" fill="#74c69d"/><path d="M18 32h28v4H18zM22 36v14M42 36v14" stroke="#2d6a4f" stroke-width="3" stroke-linecap="round"/></svg>
             </div>
         </div>
-        <div class="col-6 col-xl-3">
-            <div class="stat-card-pro border-primary-subtle" style="background: linear-gradient(145deg, #ffffff, #eff6ff);">
+        <div class="col-6 col-lg-3">
+            <div class="kpi-pastel kpi-blue">
+                <div class="kpi-icon-box"><i class="bi bi-people"></i></div>
                 <div>
-                    <span class="text-primary small fw-semibold">Bàn đang phục vụ</span>
-                    <h2 class="fw-bold my-1 text-primary"><asp:Literal ID="litBanDangDung" runat="server">0</asp:Literal></h2>
-                    <span class="small text-primary fw-medium"><i class="bi bi-people-fill me-1"></i>Có khách ngồi</span>
+                    <div class="kpi-label">Bàn đang sử dụng</div>
+                    <div class="kpi-value"><asp:Literal ID="litBanDangDung" runat="server">0</asp:Literal> bàn</div>
+                    <div class="kpi-sub">Đang phục vụ tại quán</div>
                 </div>
-                <div class="stat-icon-pro bg-primary text-white shadow-sm">
-                    <i class="bi bi-person-check-fill"></i>
-                </div>
+                <svg class="kpi-svg-art" viewBox="0 0 64 64" fill="none"><path d="M16 26h26v12a12 12 0 0 1-12 12h-2a12 12 0 0 1-12-12V26z" fill="#60a5fa"/><path d="M42 30h4a4 4 0 0 1 0 8h-4" stroke="#3b82f6" stroke-width="3"/></svg>
             </div>
         </div>
-        <div class="col-6 col-xl-3">
-            <div class="stat-card-pro">
+        <div class="col-6 col-lg-3">
+            <div class="kpi-pastel kpi-peach">
+                <div class="kpi-icon-box"><i class="bi bi-calendar-check"></i></div>
                 <div>
-                    <span class="text-muted small fw-medium">Lịch hẹn đặt trước</span>
-                    <h2 class="fw-bold my-1 text-warning"><asp:Literal ID="litLichDatHomNay" runat="server">0</asp:Literal></h2>
-                    <span class="small text-warning fw-medium"><i class="bi bi-clock-history me-1"></i>Đã đặt trước</span>
+                    <div class="kpi-label"><%: isDatBanTab ? "Lịch hẹn hôm nay" : "Bàn đã đặt trước" %></div>
+                    <div class="kpi-value"><asp:Literal ID="litLichDatHomNay" runat="server">0</asp:Literal> <%: isDatBanTab ? "lịch" : "bàn" %></div>
+                    <div class="kpi-sub">Theo dõi đặt chỗ</div>
                 </div>
-                <div class="stat-icon-pro bg-warning-subtle text-warning">
-                    <i class="bi bi-calendar-check-fill"></i>
-                </div>
+                <svg class="kpi-svg-art" viewBox="0 0 64 64" fill="none"><rect x="14" y="18" width="36" height="32" rx="5" fill="#fca5a5"/><path d="M14 27h36" stroke="#ef4444" stroke-width="3"/><path d="M24 14v8M40 14v8" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/></svg>
             </div>
         </div>
     </div>
 
     <!-- THANH TÁC VỤ & BỘ LỌC -->
-    <div class="filter-container mb-4 shadow-sm">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="filter-container mb-3 shadow-sm">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
             <ul class="nav nav-pills gap-2" role="tablist">
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link active rounded-pill px-3 py-2 fw-semibold" data-bs-toggle="tab" data-bs-target="#tabSoDoBan" type="button">
-                        <i class="bi bi-diagram-3-fill me-1"></i> Khu Vực & Bàn 
+                    <button class="nav-link <%= !isDatBanTab ? "active" : "text-secondary" %> rounded-pill px-3 py-1 fw-semibold" data-bs-toggle="tab" data-bs-target="#tabSoDoBan" type="button">
+                        <i class="bi bi-diagram-3-fill me-1"></i> Sơ đồ bàn
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link rounded-pill px-3 py-2 fw-semibold text-secondary" data-bs-toggle="tab" data-bs-target="#tabLichDatBan" type="button">
-                        <i class="bi bi-calendar2-week-fill me-1"></i>Danh sách lịch đặt bàn
+                    <button class="nav-link <%= isDatBanTab ? "active" : "text-secondary" %> rounded-pill px-3 py-1 fw-semibold" data-bs-toggle="tab" data-bs-target="#tabLichDatBan" type="button">
+                        <i class="bi bi-calendar2-week-fill me-1"></i> Lịch đặt bàn
                     </button>
                 </li>
             </ul>
 
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <div class="input-group" style="width: 230px;">
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalKhuVuc">
+                    <i class="bi bi-layers me-1"></i>Khu vực
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalChuyenBan">
+                    <i class="bi bi-arrow-left-right me-1"></i>Chuyển bàn
+                </button>
+                <asp:LinkButton runat="server" CssClass="btn btn-sm btn-outline-primary" OnClick="NewTable">
+                    <i class="bi bi-plus-square me-1"></i>Thêm bàn
+                </asp:LinkButton>
+                <asp:LinkButton runat="server" CssClass="btn btn-sm btn-primary" OnClick="NewReservation">
+                    <i class="bi bi-calendar-plus me-1"></i>Tạo đặt bàn mới
+                </asp:LinkButton>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 border-top pt-2">
+                <div class="input-group" style="width: 220px;">
                     <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
                     <asp:TextBox ID="txtTimKiem" runat="server" CssClass="form-control form-control-sm border-start-0" placeholder="Tìm tên hoặc mã bàn..."></asp:TextBox>
                 </div>
-                <asp:DropDownList ID="ddlLocKhuVuc" runat="server" CssClass="form-select form-select-sm" AutoPostBack="true" OnSelectedIndexChanged="ddlLoc_SelectedIndexChanged" style="width: 170px;">
+                <asp:DropDownList ID="ddlLocKhuVuc" runat="server" CssClass="form-select form-select-sm" AutoPostBack="true" OnSelectedIndexChanged="ddlLoc_SelectedIndexChanged" style="width: 165px;">
                 </asp:DropDownList>
-                <asp:DropDownList ID="ddlLocTrangThai" runat="server" CssClass="form-select form-select-sm" AutoPostBack="true" OnSelectedIndexChanged="ddlLoc_SelectedIndexChanged" style="width: 160px;">
-                    <asp:ListItem Value="">-- Mọi trạng thái --</asp:ListItem>
+                <asp:DropDownList ID="ddlLocTrangThai" runat="server" CssClass="form-select form-select-sm" AutoPostBack="true" OnSelectedIndexChanged="ddlLoc_SelectedIndexChanged" style="width: 155px;">
+                    <asp:ListItem Value="">Tất cả trạng thái</asp:ListItem>
                     <asp:ListItem Value="Trong">Trống</asp:ListItem>
                     <asp:ListItem Value="DangPhucVu">Đang phục vụ</asp:ListItem>
                     <asp:ListItem Value="DaDat">Đã đặt trước</asp:ListItem>
                 </asp:DropDownList>
                 <asp:Button ID="btnTimKiem" runat="server" Text="Lọc" CssClass="btn btn-sm btn-outline-primary" OnClick="btnTimKiem_Click" />
-            </div>
         </div>
     </div>
 
     <!-- TABS NỘI DUNG -->
     <div class="tab-content">
         
-        <!-- TAB 1: SƠ ĐỒ 2 CẤP CHI TIẾT NGHIỆP VỤ -->
-        <div class="tab-pane fade show active" id="tabSoDoBan" role="tabpanel">
-            <asp:Repeater ID="rptKhuVuc" runat="server" OnItemDataBound="rptKhuVuc_ItemDataBound">
-                <ItemTemplate>
-                    <div class="zone-wrapper">
-                        <!-- HEADER KHU VỰC CÓ BADGE TÓM TẮT -->
-                        <div class="zone-header-pro d-flex flex-wrap justify-content-between align-items-center gap-2">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="p-2 bg-primary-subtle text-primary rounded-3"><i class="bi bi-geo-alt-fill fs-5"></i></span>
-                                <div>
-                                    <h6 class="fw-bold mb-0 text-dark"><%# Eval("TenKhuVuc") %></h6>
-                                    <small class="text-muted"><%# Eval("GhiChu") %></small>
+        <!-- TAB 1: SƠ ĐỒ BÀN 2 CỘT (MOCKUP 3) -->
+        <div class="tab-pane fade <%= !isDatBanTab ? "show active" : "" %>" id="tabSoDoBan" role="tabpanel">
+            <div class="row g-3">
+                <div class="col-xl-8">
+                    <asp:Repeater ID="rptKhuVuc" runat="server" OnItemDataBound="rptKhuVuc_ItemDataBound">
+                        <ItemTemplate>
+                            <div class="zone-wrapper">
+                                <!-- HEADER KHU VỰC CÓ BADGE TÓM TẮT -->
+                                <div class="zone-header-pro d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="p-2 rounded-3" style="background:#e9f6ed;color:#2d6a4f;"><i class="bi bi-geo-alt-fill"></i></span>
+                                        <div>
+                                            <h6 class="fw-bold mb-0 text-dark"><%# Eval("TenKhuVuc") %> (<%# Eval("TongSoBan") %> bàn)</h6>
+                                            <small class="text-muted"><%# Eval("GhiChu") %></small>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge badge-soft-empty px-2 py-1"><%# Eval("SoBanTrong") %> Trống</span>
+                                        <span class="badge badge-soft-occupied px-2 py-1"><%# Eval("SoBanDangDung") %> Đang dùng</span>
+                                        <span class="badge badge-soft-reserved px-2 py-1"><%# Eval("SoBanDaDat") %> Đặt trước</span>
+                                    </div>
+                                    <asp:HiddenField ID="hfMaKhuVuc" runat="server" Value='<%# Eval("MaKhuVuc") %>' />
+                                </div>
+
+                                <!-- DANH SÁCH BÀN CỦA KHU VỰC -->
+                                <div class="p-3">
+                                    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-xl-5 g-2">
+                                        <asp:Repeater ID="rptBanAn" runat="server">
+                                            <ItemTemplate>
+                                                <div class="col">
+                                                    <div class='table-tile-pro <%# Eval("TrangThai").ToString() == "Trong" ? "state-free" : (Eval("TrangThai").ToString() == "DangPhucVu" ? "state-busy" : "state-reserved") %>'
+                                                         onclick="selectTableCard(this)"
+                                                         data-id='<%# Eval("MaBan") %>'
+                                                         data-name='<%#: Eval("TenBan") %>'
+                                                         data-seats='<%# Eval("SoGhe") %>'
+                                                         data-status='<%# Eval("TrangThai") %>'
+                                                         data-status-label='<%# LayTenTrangThai(Eval("TrangThai").ToString()) %>'
+                                                         data-order='<%# Eval("MaDonHang") %>'
+                                                         data-total='<%# Eval("TienTamTinh", "{0:N0}") %>'
+                                                         data-time='<%# Eval("ThoiGianTao") != DBNull.Value ? string.Format("{0:HH:mm} ({1} phút)", Eval("ThoiGianTao"), Eval("SoPhutNgoi")) : "" %>'
+                                                         data-guest='<%#: Eval("TenKhachHang") %>'
+                                                         data-phone='<%# Eval("SoDienThoai") %>'>
+                                                        <div class="table-tile-pro-top">
+                                                            <div class="d-flex align-items-center justify-content-center gap-1 fw-bold small">
+                                                                <i class="bi bi-display"></i>
+                                                                <span><%#: Eval("TenBan") %></span>
+                                                            </div>
+                                                            <div class="text-muted" style="font-size:0.72rem;"><%# Eval("SoGhe") %> chỗ</div>
+                                                        </div>
+                                                        <div class="table-tile-pro-bar">
+                                                            <%# LayTenTrangThai(Eval("TrangThai").ToString()) %>
+                                                        </div>
+                                                    </div>
+                                                    <!-- Action links ẩn để kích hoạt postback từ panel chi tiết -->
+                                                    <div class="d-none">
+                                                        <asp:LinkButton ID="lnkOpen" runat="server" CommandArgument='<%# Eval("MaBan") %>' OnClick="OpenTable" Visible='<%# Eval("TrangThai").ToString() != "DaDat" %>'>Open</asp:LinkButton>
+                                                        <asp:LinkButton ID="lnkReceive" runat="server" CommandArgument='<%# Eval("MaDatBan") %>' OnClick="btnNhanBan_Click" Visible='<%# Eval("TrangThai").ToString() == "DaDat" %>'>Receive</asp:LinkButton>
+                                                        <asp:LinkButton ID="lnkEdit" runat="server" CommandArgument='<%# Eval("MaBan") %>' OnClick="EditTable">Edit</asp:LinkButton>
+                                                        <asp:LinkButton ID="lnkDelete" runat="server" CommandArgument='<%# Eval("MaBan") %>' OnClick="btnXoaBan_Click" Visible='<%# Eval("TrangThai").ToString() == "Trong" %>'>Delete</asp:LinkButton>
+                                                    </div>
+                                                </div>
+                                            </ItemTemplate>
+                                        </asp:Repeater>
+                                    </div>
                                 </div>
                             </div>
+                        </ItemTemplate>
+                    </asp:Repeater>
+                </div>
+
+                <!-- CỘT PHẢI: CHI TIẾT BÀN ĐANG CHỌN (MOCKUP 3) -->
+                <div class="col-xl-4">
+                    <div class="moc-card p-3 sticky-top" style="top: 76px;" id="tableDetailPanel">
+                        <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom">
                             <div class="d-flex align-items-center gap-2">
-                                <span class="badge bg-secondary-subtle text-secondary border px-2 py-1"><%# Eval("TongSoBan") %> bàn</span>
-                                <span class="badge badge-soft-empty px-2 py-1"><%# Eval("SoBanTrong") %> Trống</span>
-                                <span class="badge badge-soft-occupied px-2 py-1"><%# Eval("SoBanDangDung") %> Đang dùng</span>
-                                <span class="badge badge-soft-reserved px-2 py-1"><%# Eval("SoBanDaDat") %> Đặt trước</span>
+                                <span class="p-2 rounded-3" style="background:#e9f6ed;color:#2d6a4f;"><i class="bi bi-display"></i></span>
+                                <h5 class="fw-bold mb-0" id="dtTableName">Chọn bàn trên sơ đồ</h5>
                             </div>
-                            <asp:HiddenField ID="hfMaKhuVuc" runat="server" Value='<%# Eval("MaKhuVuc") %>' />
+                            <span class="status-pill status-muted" id="dtTableStatusBadge">Chưa chọn</span>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mb-3 small">
+                            <span class="status-pill status-muted"><i class="bi bi-people me-1"></i><span id="dtTableSeats">- chỗ</span></span>
+                            <span class="status-pill status-muted"><i class="bi bi-hash me-1"></i>Mã bàn: <span id="dtTableId">-</span></span>
                         </div>
 
-                        <!-- DANH SÁCH BÀN CỦA KHU VỰC -->
-                        <div class="p-4">
-                            <div class="row g-3">
-                                <asp:Repeater ID="rptBanAn" runat="server">
-                                    <ItemTemplate>
-                                        <div class="col-12 col-sm-6 col-md-4 col-xl-3">
-                                            <div class='table-item-card <%# LayClassTrangThai(Eval("TrangThai").ToString()) %>'>
-                                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                                    <span class="badge bg-secondary px-2 py-1">B<%# Eval("MaBan") %></span>
-                                                    <span class='badge <%# LayBadgeClass(Eval("TrangThai").ToString()) %> rounded-pill'>
-                                                        <%# LayTenTrangThai(Eval("TrangThai").ToString()) %>
-                                                    </span>
-                                                </div>
-                                                <h6 class="fw-bold text-dark mb-1"><%#: Eval("TenBan") %> <span class="text-muted fw-normal small">(<%# Eval("SoGhe") %> ghế)</span></h6>
-                                                
-                                                <!-- THÔNG TIN ĐƠN HÀNG HOẶC LỊCH ĐẶT TRỰC QUAN -->
-                                                <div class="p-2 rounded-3 bg-light my-2">
-                                                    <%# Eval("TrangThai").ToString() == "DangPhucVu" ? 
-                                                        string.Format("<div class='d-flex justify-content-between small mb-1'><span class='text-muted'><i class='bi bi-receipt me-1'></i>Đơn: <strong>#{0}</strong></span><strong class='text-danger'>{1:N0} đ</strong></div><div class='small text-muted'><i class='bi bi-clock me-1'></i>Vào lúc: {2:HH:mm} ({3} phút)</div>", Eval("MaDonHang"), Eval("TienTamTinh"), Eval("ThoiGianTao"), Eval("SoPhutNgoi")) : 
-                                                        (Eval("TrangThai").ToString() == "DaDat" ? 
-                                                        string.Format("<div class='small fw-semibold text-dark'><i class='bi bi-person me-1 text-primary'></i>{0} ({1} khách)</div><div class='small text-warning-emphasis fw-medium'><i class='bi bi-alarm me-1'></i>Hẹn: <strong>{2:HH:mm}</strong> ({3})</div>", Eval("TenKhachHang"), Eval("SoLuongKhach"), Eval("NgayGioDenDuKien"), Eval("SoDienThoai")) : 
-                                                        "<div class='small text-success fw-medium'><i class='bi bi-check2-circle me-1'></i>Sẵn sàng đón khách</div><div class='small text-muted'>Chưa có order phát sinh</div>") %>
-                                                </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <div class="p-2 rounded-3 bg-light border">
+                                    <div class="text-muted" style="font-size:0.72rem;">Khách hàng / Đơn</div>
+                                    <div class="fw-bold small text-dark text-truncate" id="dtGuestInfo">-</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-2 rounded-3 bg-light border">
+                                    <div class="text-muted" style="font-size:0.72rem;">Thời gian sử dụng</div>
+                                    <div class="fw-bold small text-dark text-truncate" id="dtTimeInfo">-</div>
+                                </div>
+                            </div>
+                        </div>
 
-                                                <!-- THAO TÁC THEO NGỮ CẢNH CỦA BÀN -->
-                                                <div class="d-flex gap-1 pt-2 border-top">
-                                                    <!-- Nếu bàn trống hoặc đang phục vụ -->
-                                                    <asp:LinkButton runat="server" CommandArgument='<%# Eval("MaBan") %>' OnClick="OpenTable"
-                                                        CssClass='<%# Eval("TrangThai").ToString() == "DangPhucVu" ? "btn btn-sm btn-primary flex-grow-1" : "btn btn-sm btn-outline-success flex-grow-1" %>'
-                                                        Visible='<%# Eval("TrangThai").ToString() != "DaDat" %>'>
-                                                        <%# Eval("TrangThai").ToString() == "DangPhucVu" ? "<i class='bi bi-receipt-cutoff me-1'></i>Thu tiền / Thêm" : "<i class='bi bi-plus-circle me-1'></i>Mở bàn gọi món" %>
-                                                    </asp:LinkButton>
+                        <div class="rounded-3 px-3 py-2 mb-3 d-flex justify-content-between align-items-center" style="background:#dff0e6;">
+                            <span class="fw-bold small text-dark">Tổng cộng tạm tính</span>
+                            <strong class="fs-5 text-primary" id="dtTotalAmount">0 đ</strong>
+                        </div>
 
-                                                    <!-- Nếu bàn đã đặt: Nút nhận bàn vào phục vụ ngay -->
-                                                    <asp:LinkButton runat="server" CssClass="btn btn-sm btn-warning text-dark fw-semibold flex-grow-1"
-                                                        CommandArgument='<%# Eval("MaDatBan") %>' OnClick="btnNhanBan_Click"
-                                                        Visible='<%# Eval("TrangThai").ToString() == "DaDat" %>'>
-                                                        <i class="bi bi-box-arrow-in-right me-1"></i>Khách đến • Nhận bàn
-                                                    </asp:LinkButton>
-
-                                                    <asp:LinkButton runat="server" CssClass="btn btn-sm btn-outline-secondary" CommandArgument='<%# Eval("MaBan") %>' OnClick="EditTable" title="Chỉnh sửa thông tin bàn">
-                                                        <i class="bi bi-pencil"></i>
-                                                    </asp:LinkButton>
-                                                    
-                                                    <asp:LinkButton ID="btnXoaBan" runat="server" CssClass="btn btn-sm btn-outline-danger" 
-                                                        CommandArgument='<%# Eval("MaBan") %>' OnClick="btnXoaBan_Click" 
-                                                        OnClientClick="return confirm('Bạn có chắc chắn muốn xóa bàn này khỏi hệ thống?');"
-                                                        Visible='<%# Eval("TrangThai").ToString() == "Trong" %>' title="Xóa bàn">
-                                                        <i class="bi bi-trash"></i>
-                                                    </asp:LinkButton>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </ItemTemplate>
-                                </asp:Repeater>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <button type="button" class="btn btn-sm w-100 py-2 fw-semibold" style="background:#e6f0fc;color:#1d4ed8;" data-bs-toggle="modal" data-bs-target="#modalChuyenBan">
+                                    <i class="bi bi-arrow-left-right me-1"></i>Chuyển bàn
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button type="button" class="btn btn-sm w-100 py-2 fw-semibold" style="background:#efecfa;color:#56429c;" onclick="triggerSelectedAction('edit')">
+                                    <i class="bi bi-pencil me-1"></i>Sửa bàn
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button type="button" class="btn btn-primary btn-sm w-100 py-2 fw-bold" id="dtPrimaryActionBtn" onclick="triggerSelectedAction('primary')">
+                                    <i class="bi bi-plus-circle me-1"></i>Mở bàn / Tạo đơn
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button type="button" class="btn btn-sm w-100 py-2 fw-semibold" style="background:#e9f6ed;color:#1e6b43;" id="dtDeleteBtn" onclick="if(confirm('Xóa bàn trống này khỏi hệ thống?')) triggerSelectedAction('delete')">
+                                    <i class="bi bi-trash me-1"></i>Xóa bàn
+                                </button>
                             </div>
                         </div>
                     </div>
-                </ItemTemplate>
-            </asp:Repeater>
+                </div>
+            </div>
         </div>
 
-        <!-- TAB 2: LỊCH HẸN ĐẶT BÀN -->
-        <div class="tab-pane fade" id="tabLichDatBan" role="tabpanel">
+        <script>
+            var selectedTableWrap = null;
+            function selectTableCard(el) {
+                document.querySelectorAll('.table-tile-pro.is-active').forEach(x => x.classList.remove('is-active'));
+                el.classList.add('is-active');
+                selectedTableWrap = el.parentElement;
+                var status = el.dataset.status;
+                document.getElementById('dtTableName').textContent = el.dataset.name;
+                document.getElementById('dtTableSeats').textContent = el.dataset.seats + ' chỗ';
+                document.getElementById('dtTableId').textContent = 'B' + el.dataset.id;
+                var badge = document.getElementById('dtTableStatusBadge');
+                badge.textContent = el.dataset.statusLabel;
+                badge.className = 'status-pill ' + (status === 'Trong' ? 'status-success' : (status === 'DangPhucVu' ? 'status-info' : 'status-danger'));
+
+                if (status === 'DangPhucVu') {
+                    document.getElementById('dtGuestInfo').textContent = 'Đơn #' + (el.dataset.order || 'Đang mở');
+                    document.getElementById('dtTimeInfo').textContent = el.dataset.time || 'Đang phục vụ';
+                    document.getElementById('dtTotalAmount').textContent = (el.dataset.total || '0') + ' đ';
+                    document.getElementById('dtPrimaryActionBtn').innerHTML = '<i class="bi bi-receipt-cutoff me-1"></i>Thu tiền / Thêm món';
+                } else if (status === 'DaDat') {
+                    document.getElementById('dtGuestInfo').textContent = el.dataset.guest || 'Khách đặt trước';
+                    document.getElementById('dtTimeInfo').textContent = el.dataset.phone || '-';
+                    document.getElementById('dtTotalAmount').textContent = '0 đ';
+                    document.getElementById('dtPrimaryActionBtn').innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i>Nhận bàn';
+                } else {
+                    document.getElementById('dtGuestInfo').textContent = 'Sẵn sàng đón khách';
+                    document.getElementById('dtTimeInfo').textContent = 'Chưa sử dụng';
+                    document.getElementById('dtTotalAmount').textContent = '0 đ';
+                    document.getElementById('dtPrimaryActionBtn').innerHTML = '<i class="bi bi-plus-circle me-1"></i>Tạo đơn / Mở bàn';
+                }
+                document.getElementById('dtDeleteBtn').disabled = (status !== 'Trong');
+            }
+            function triggerSelectedAction(kind) {
+                if (!selectedTableWrap) { alert('Vui lòng chọn một bàn trên sơ đồ.'); return; }
+                var links = selectedTableWrap.querySelectorAll('.d-none a');
+                var target = null;
+                if (kind === 'primary') target = Array.from(links).find(a => a.textContent === 'Open' || a.textContent === 'Receive');
+                else if (kind === 'edit') target = Array.from(links).find(a => a.textContent === 'Edit');
+                else if (kind === 'delete') target = Array.from(links).find(a => a.textContent === 'Delete');
+                if (target) target.click();
+            }
+            document.addEventListener('DOMContentLoaded', function () {
+                var first = document.querySelector('.table-tile-pro');
+                if (first) selectTableCard(first);
+            });
+        </script>
+
+        <!-- TAB 2: LỊCH HẸN ĐẶT BÀN (MOCKUP 4) -->
+        <div class="tab-pane fade <%= isDatBanTab ? "show active" : "" %>" id="tabLichDatBan" role="tabpanel">
+            <div class="row g-3 mb-3">
+                <!-- CỘT TRÁI: TẠO ĐẶT BÀN NHANH -->
+                <div class="col-lg-4">
+                    <div class="moc-card p-3 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-2 pb-2 border-bottom">
+                                <span class="p-2 rounded-3" style="background:#e9f6ed;color:#2d6a4f;"><i class="bi bi-calendar-plus"></i></span>
+                                <div>
+                                    <h6 class="fw-bold mb-0">Tạo đặt bàn mới</h6>
+                                    <small class="text-muted">Tiếp nhận lịch đặt bàn trước cho khách</small>
+                                </div>
+                            </div>
+                            <div class="p-3 rounded-3 mb-3" style="background:#f6f9f7;border:1px dashed #b7d7c4;">
+                                <div class="small text-muted mb-2"><i class="bi bi-info-circle me-1 text-primary"></i>Quy trình tiếp nhận đặt bàn:</div>
+                                <ul class="small text-muted ps-3 mb-0">
+                                    <li>Nhập tên, SĐT khách và thời gian dự kiến.</li>
+                                    <li>Chọn bàn trống phù hợp theo số lượng khách.</li>
+                                    <li>Xác nhận &amp; Nhận bàn khi khách đến quán.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <asp:LinkButton runat="server" CssClass="btn btn-primary w-100 py-2 fw-bold" OnClick="NewReservation">
+                            <i class="bi bi-calendar-plus me-1"></i>Tạo phiếu đặt bàn mới
+                        </asp:LinkButton>
+                    </div>
+                </div>
+
+                <!-- CỘT PHẢI: TIMELINE LỊCH ĐẶT BÀN -->
+                <div class="col-lg-8">
+                    <div class="moc-card p-3 h-100">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-calendar2-week text-primary fs-5"></i>
+                                <h6 class="fw-bold mb-0">Lịch đặt bàn theo khung giờ</h6>
+                            </div>
+                            <div class="d-flex flex-wrap gap-3 small">
+                                <span><span class="d-inline-block rounded-circle me-1" style="width:8px;height:8px;background:#40916c;"></span>Đã xác nhận</span>
+                                <span><span class="d-inline-block rounded-circle me-1" style="width:8px;height:8px;background:#3b82f6;"></span>Chờ xác nhận</span>
+                                <span><span class="d-inline-block rounded-circle me-1" style="width:8px;height:8px;background:#ec4899;"></span>Đã đến</span>
+                                <span><span class="d-inline-block rounded-circle me-1" style="width:8px;height:8px;background:#94a3b8;"></span>Đã hủy</span>
+                            </div>
+                        </div>
+                        <%
+                            var _tlRows = N9_QLCAFE.CafeData.Query(@"SELECT b.TenBan, k.TenKhuVuc, d.NgayGioDenDuKien, d.SoLuongKhach, d.TrangThaiDat, kh.TenKhachHang
+                                FROM datban d
+                                JOIN banan b ON b.MaBan = d.MaBan
+                                JOIN khuvuc k ON k.MaKhuVuc = b.MaKhuVuc
+                                JOIN khachhang kh ON kh.MaKhachHang = d.MaKhachHang
+                                WHERE CONVERT(date, d.NgayGioDenDuKien) = @ngay
+                                ORDER BY k.MaKhuVuc, b.TenBan, d.NgayGioDenDuKien",
+                                new System.Data.SqlClient.SqlParameter("@ngay", string.IsNullOrEmpty(txtNgayXemLich.Text) ? DateTime.Today.ToString("yyyy-MM-dd") : txtNgayXemLich.Text));
+                        %>
+                        <div class="table-responsive">
+                            <table class="timeline-table">
+                                <thead>
+                                    <tr>
+                                        <th class="text-start">Bàn / Khu vực</th>
+                                        <th>Sáng (08–12h)</th>
+                                        <th>Trưa (12–15h)</th>
+                                        <th>Chiều (15–18h)</th>
+                                        <th>Tối (18–22h)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% if (_tlRows.Rows.Count == 0) { %>
+                                        <tr><td colspan="5" class="text-center text-muted py-4">Chưa có lịch đặt bàn trong ngày đang chọn.</td></tr>
+                                    <% } %>
+                                    <% foreach (System.Data.DataRow r in _tlRows.Rows) {
+                                        DateTime dt = (DateTime)r["NgayGioDenDuKien"];
+                                        int h = dt.Hour;
+                                        string st = Convert.ToString(r["TrangThaiDat"]);
+                                        string slotCls = st == "DaXacNhan" ? "slot-confirmed" : (st == "ChoNhanBan" ? "slot-pending" : (st == "DaNhanBan" ? "slot-arrived" : "slot-cancelled"));
+                                        string pill = string.Format("<span class='timeline-slot-pill {0}'>{1:HH:mm} · {2} khách</span>", slotCls, dt, r["SoLuongKhach"]);
+                                    %>
+                                    <tr>
+                                        <td class="fw-semibold text-dark">
+                                            <div><%: r["TenBan"] %></div>
+                                            <div class="text-muted" style="font-size:0.68rem;"><%: r["TenKhuVuc"] %></div>
+                                        </td>
+                                        <td class="text-center"><%= h < 12 ? pill : "" %></td>
+                                        <td class="text-center"><%= h >= 12 && h < 15 ? pill : "" %></td>
+                                        <td class="text-center"><%= h >= 15 && h < 18 ? pill : "" %></td>
+                                        <td class="text-center"><%= h >= 18 ? pill : "" %></td>
+                                    </tr>
+                                    <% } %>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="zone-wrapper">
                 <div class="zone-header-pro d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <div>
-                        <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-calendar2-range me-2 text-primary"></i>Danh Sách Lịch Hẹn Đặt Bàn</h6>
-                        <small class="text-muted">Quản lý các lịch đặt từ bảng DATBAN & KHACHHANG</small>
+                        <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-calendar2-range me-2 text-primary"></i>Danh sách đặt bàn</h6>
+                        <small class="text-muted">Tra cứu, xác nhận và cập nhật trạng thái đặt bàn</small>
                     </div>
-                    <div class="d-flex align-items-center gap-2">
-                        <asp:TextBox ID="txtSearchDatBan" runat="server" CssClass="form-control form-control-sm" placeholder="Mã phiếu, tên hoặc SĐT"></asp:TextBox>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <asp:TextBox ID="txtSearchDatBan" runat="server" CssClass="form-control form-control-sm" placeholder="Mã phiếu, tên hoặc SĐT" style="width:190px;"></asp:TextBox>
                         <asp:Button runat="server" CssClass="btn btn-sm btn-outline-primary" Text="Tra cứu" OnClick="txtNgayXemLich_TextChanged" />
                         <asp:TextBox ID="txtNgayXemLich" runat="server" TextMode="Date" CssClass="form-control form-control-sm" AutoPostBack="true" OnTextChanged="txtNgayXemLich_TextChanged" style="width: 150px;"></asp:TextBox>
                         <asp:LinkButton runat="server" CssClass="btn btn-sm btn-primary rounded-3" OnClick="NewReservation">

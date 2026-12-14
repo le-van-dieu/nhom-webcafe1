@@ -47,8 +47,8 @@ namespace N9_QLCAFE
                                  COUNT(DISTINCT dh.MaDonHang) AS SoLanDen,
                                  ISNULL(SUM(hd.TienPhaiTra), 0) AS TongChiTieu
                           FROM khachhang kh
-                          LEFT JOIN datban db ON kh.MaKhachHang = db.MaKhachHang
-                          LEFT JOIN donhang dh ON db.MaBan = dh.MaBan
+                          LEFT JOIN datban db ON kh.MaKhachHang = db.MaKhachHang AND db.TrangThaiDat = 'DaNhanBan'
+                          LEFT JOIN donhang dh ON db.MaBan = dh.MaBan AND CONVERT(date, dh.ThoiGianTao) = CONVERT(date, db.NgayGioDenDuKien)
                           LEFT JOIN hoadon hd ON dh.MaDonHang = hd.MaDonHang
                           WHERE (@Keyword = '' OR kh.TenKhachHang LIKE N'%' + @Keyword + '%' 
                                               OR kh.SoDienThoai LIKE '%' + @Keyword + '%' 

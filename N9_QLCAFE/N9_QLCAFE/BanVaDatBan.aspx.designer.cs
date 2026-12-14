@@ -16,6 +16,7 @@ namespace N9_QLCAFE
         protected global::System.Web.UI.WebControls.Button btnTimKiem;
         protected global::System.Web.UI.WebControls.Repeater rptKhuVuc;
         protected global::System.Web.UI.WebControls.TextBox txtNgayXemLich;
+        protected global::System.Web.UI.WebControls.TextBox txtSearchDatBan;
         protected global::System.Web.UI.WebControls.GridView gvLichDatBan;
         protected global::System.Web.UI.WebControls.TextBox txtTenBanMoi;
         protected global::System.Web.UI.WebControls.DropDownList ddlKhuVucThemBan;

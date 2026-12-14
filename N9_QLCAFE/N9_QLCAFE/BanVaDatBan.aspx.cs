@@ -112,17 +112,24 @@ namespace N9_QLCAFE
                                    "(SELECT COUNT(*) FROM banan b WHERE b.MaKhuVuc = k.MaKhuVuc AND b.TrangThai = 'DaDat') AS SoBanDaDat " +
                                    "FROM khuvuc k";
 
-                    if (!string.IsNullOrEmpty(ddlLocKhuVuc.SelectedValue))
+                    int maKvLoc;
+                    bool hasKvFilter = int.TryParse(ddlLocKhuVuc.SelectedValue, out maKvLoc);
+                    if (hasKvFilter)
                     {
-                        sqlKV = sqlKV + " WHERE k.MaKhuVuc = " + ddlLocKhuVuc.SelectedValue;
+                        sqlKV = sqlKV + " WHERE k.MaKhuVuc = @MaKhuVuc";
                     }
 
-                    using (SqlDataAdapter da = new SqlDataAdapter(sqlKV, conn))
+                    using (SqlCommand cmdKV = new SqlCommand(sqlKV, conn))
                     {
-                        DataTable dtKV = new DataTable();
-                        da.Fill(dtKV);
-                        rptKhuVuc.DataSource = dtKV;
-                        rptKhuVuc.DataBind();
+                        if (hasKvFilter)
+                            cmdKV.Parameters.AddWithValue("@MaKhuVuc", maKvLoc);
+                        using (SqlDataAdapter da = new SqlDataAdapter(cmdKV))
+                        {
+                            DataTable dtKV = new DataTable();
+                            da.Fill(dtKV);
+                            rptKhuVuc.DataSource = dtKV;
+                            rptKhuVuc.DataBind();
+                        }
                     }
                 }
             }
@@ -153,14 +160,17 @@ namespace N9_QLCAFE
                                     "LEFT JOIN khachhang kh ON r.MaKhachHang = kh.MaKhachHang " +
                                     "WHERE b.MaKhuVuc = @MaKhuVuc";
 
-                    if (!string.IsNullOrEmpty(ddlLocTrangThai.SelectedValue))
+                    string trangThaiLoc = ddlLocTrangThai.SelectedValue;
+                    string tuKhoaLoc = txtTimKiem.Text.Trim();
+
+                    if (!string.IsNullOrEmpty(trangThaiLoc))
                     {
-                        sqlBan = sqlBan + " AND b.TrangThai = '" + ddlLocTrangThai.SelectedValue + "'";
+                        sqlBan = sqlBan + " AND b.TrangThai = @TrangThai";
                     }
 
-                    if (!string.IsNullOrEmpty(txtTimKiem.Text.Trim()))
+                    if (!string.IsNullOrEmpty(tuKhoaLoc))
                     {
-                        sqlBan = sqlBan + " AND (b.TenBan LIKE N'%" + txtTimKiem.Text.Trim() + "%' OR b.MaBan LIKE '%" + txtTimKiem.Text.Trim() + "%')";
+                        sqlBan = sqlBan + " AND (b.TenBan LIKE N'%' + @TuKhoa + N'%' OR CONVERT(varchar(12), b.MaBan) LIKE '%' + @TuKhoa + '%')";
                     }
 
                     using (SqlConnection conn = new SqlConnection(strConn))
@@ -168,6 +178,10 @@ namespace N9_QLCAFE
                         using (SqlCommand cmd = new SqlCommand(sqlBan, conn))
                         {
                             cmd.Parameters.AddWithValue("@MaKhuVuc", maKV);
+                            if (!string.IsNullOrEmpty(trangThaiLoc))
+                                cmd.Parameters.AddWithValue("@TrangThai", trangThaiLoc);
+                            if (!string.IsNullOrEmpty(tuKhoaLoc))
+                                cmd.Parameters.AddWithValue("@TuKhoa", tuKhoaLoc);
                             using (SqlDataAdapter da = new SqlDataAdapter(cmd))
                             {
                                 DataTable dtBan = new DataTable();
@@ -228,7 +242,7 @@ namespace N9_QLCAFE
                     da.Fill(dtKV);
 
                     ddlLocKhuVuc.Items.Clear();
-                    ddlLocKhuVuc.Items.Add(new ListItem("-- Tất cả khu vực --", ""));
+                    ddlLocKhuVuc.Items.Add(new ListItem("Tất cả khu vực", ""));
                     ddlKhuVucThemBan.Items.Clear();
 
                     foreach (DataRow r in dtKV.Rows)

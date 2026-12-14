@@ -27,8 +27,30 @@ namespace N9_QLCAFE
         protected long DrinkCount { get; private set; }
         private decimal maximum;
 
+        // Dashboard overview properties
+        protected bool IsReportView { get; private set; }
+        protected decimal TodayRevenue { get; private set; }
+        protected long TodayOrders { get; private set; }
+        protected decimal AvgOrderValue { get; private set; }
+        protected long TodayCustomers { get; private set; }
+        protected long CompletedOrders { get; private set; }
+        protected long ServingOrders { get; private set; }
+        protected long CancelledOrders { get; private set; }
+        protected long TotalOrdersAll { get; private set; }
+        protected DataTable Last7Days { get; private set; }
+        protected decimal Max7Days { get; private set; }
+        protected DataTable Areas { get; private set; }
+        protected DataTable Tables { get; private set; }
+        protected DataTable RecentOrders { get; private set; }
+        protected int FreeTableCount { get; private set; }
+        protected int BusyTableCount { get; private set; }
+        protected int ReservedTableCount { get; private set; }
+
         protected void Page_Load(object sender, EventArgs e)
         {
+            IsReportView = (Request.QueryString["view"] ?? "") == "report";
+            LoadDashboardData();
+
             string today = DateTime.Today.ToString("yyyy-MM-dd");
             Period = Request.Form["period"] ?? "month";
             FromDate = Request.Form["fromDate"] ?? today;
@@ -76,6 +98,75 @@ namespace N9_QLCAFE
             OrderCount = Report.AsEnumerable().Sum(row => row.Field<long>("SoDon"));
             DrinkCount = drinks.AsEnumerable().Sum(row => row.Field<long>("SoLuong"));
             maximum = Report.AsEnumerable().Select(row => row.Field<decimal>("DoanhThu")).DefaultIfEmpty(0).Max();
+        }
+
+        private void LoadDashboardData()
+        {
+            var todayStats = Query(@"SELECT
+                ISNULL(SUM(TienPhaiTra), 0) AS DoanhThu,
+                COUNT_BIG(*) AS SoHoaDon
+                FROM hoadon WHERE CONVERT(date, NgayGioThanhToan) = CONVERT(date, GETDATE())");
+            if (todayStats.Rows.Count > 0)
+            {
+                TodayRevenue = Convert.ToDecimal(todayStats.Rows[0]["DoanhThu"]);
+                TodayOrders = Convert.ToInt64(todayStats.Rows[0]["SoHoaDon"]);
+                AvgOrderValue = TodayOrders > 0 ? Math.Round(TodayRevenue / TodayOrders, 0) : 0;
+            }
+
+            var custCount = Query(@"SELECT COUNT_BIG(*)
+                FROM donhang WHERE CONVERT(date, ThoiGianTao) = CONVERT(date, GETDATE())");
+            if (custCount.Rows.Count > 0)
+                TodayCustomers = Convert.ToInt64(custCount.Rows[0][0]);
+
+            var orderStatus = Query(@"SELECT
+                SUM(CASE WHEN TrangThaiDon = 'DaThanhToan' THEN 1 ELSE 0 END) AS HoanThanh,
+                SUM(CASE WHEN TrangThaiDon = 'DangPhucVu' THEN 1 ELSE 0 END) AS DangPhucVu,
+                SUM(CASE WHEN TrangThaiDon = 'Huy' THEN 1 ELSE 0 END) AS Huy,
+                COUNT_BIG(*) AS Tong
+                FROM donhang");
+            if (orderStatus.Rows.Count > 0)
+            {
+                CompletedOrders = orderStatus.Rows[0]["HoanThanh"] == DBNull.Value ? 0 : Convert.ToInt64(orderStatus.Rows[0]["HoanThanh"]);
+                ServingOrders = orderStatus.Rows[0]["DangPhucVu"] == DBNull.Value ? 0 : Convert.ToInt64(orderStatus.Rows[0]["DangPhucVu"]);
+                CancelledOrders = orderStatus.Rows[0]["Huy"] == DBNull.Value ? 0 : Convert.ToInt64(orderStatus.Rows[0]["Huy"]);
+                TotalOrdersAll = Convert.ToInt64(orderStatus.Rows[0]["Tong"]);
+            }
+
+            var rev7 = Query(@"SELECT CONVERT(date, NgayGioThanhToan) AS Ngay, SUM(TienPhaiTra) AS DoanhThu
+                FROM hoadon
+                WHERE NgayGioThanhToan >= DATEADD(day, -6, CONVERT(date, GETDATE()))
+                GROUP BY CONVERT(date, NgayGioThanhToan)");
+            var map7 = rev7.AsEnumerable().ToDictionary(r => r.Field<DateTime>("Ngay").Date, r => r.Field<decimal>("DoanhThu"));
+            Last7Days = new DataTable();
+            Last7Days.Columns.Add("Ngay", typeof(DateTime));
+            Last7Days.Columns.Add("DoanhThu", typeof(decimal));
+            for (int i = -6; i <= 0; i++)
+            {
+                var d = DateTime.Today.AddDays(i);
+                Last7Days.Rows.Add(d, map7.ContainsKey(d) ? map7[d] : 0m);
+            }
+            Max7Days = Last7Days.AsEnumerable().Select(r => r.Field<decimal>("DoanhThu")).DefaultIfEmpty(0m).Max();
+
+            Areas = Query(@"SELECT k.MaKhuVuc, k.TenKhuVuc, COUNT(b.MaBan) AS SoBan
+                FROM khuvuc k LEFT JOIN banan b ON b.MaKhuVuc = k.MaKhuVuc
+                GROUP BY k.MaKhuVuc, k.TenKhuVuc ORDER BY k.MaKhuVuc");
+            Tables = Query(@"SELECT b.MaBan, b.TenBan, b.TrangThai, b.MaKhuVuc, k.TenKhuVuc
+                FROM banan b JOIN khuvuc k ON k.MaKhuVuc = b.MaKhuVuc ORDER BY b.MaKhuVuc, b.MaBan");
+            foreach (DataRow row in Tables.Rows)
+            {
+                string st = Convert.ToString(row["TrangThai"]);
+                if (st == "Trong") FreeTableCount++;
+                else if (st == "DangPhucVu") BusyTableCount++;
+                else ReservedTableCount++;
+            }
+
+            RecentOrders = Query(@"SELECT TOP 5 d.MaDonHang, ISNULL(b.TenBan, N'Mang về') AS TenBan,
+                d.ThoiGianTao, d.TrangThaiDon,
+                ISNULL(h.TienPhaiTra, ISNULL((SELECT SUM(ThanhTien) FROM chitietdonhang c WHERE c.MaDonHang = d.MaDonHang), 0)) AS TongTien
+                FROM donhang d
+                LEFT JOIN banan b ON b.MaBan = d.MaBan
+                LEFT JOIN hoadon h ON h.MaDonHang = d.MaDonHang
+                ORDER BY d.ThoiGianTao DESC");
         }
 
         protected int BarWidth(decimal amount)

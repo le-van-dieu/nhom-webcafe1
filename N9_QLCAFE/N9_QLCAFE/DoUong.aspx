@@ -6,25 +6,75 @@
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
-        <div>
-            <span class="badge badge-soft-blue mb-1">Phân hệ F06 - F13 • Phụ trách: Nguyễn Anh Kỳ</span>
-            <h4 class="fw-bold mb-0 text-dark">Quản lý Đồ uống & Danh mục Menu</h4>
+    <!-- HERO BANNER (MOCKUP 5) -->
+    <section class="moc-banner">
+        <div class="moc-banner-text">
+            <div class="moc-banner-kicker">Đồ uống &amp; Menu</div>
+            <div class="moc-banner-title">Mộc Café 🌿</div>
+            <p class="moc-banner-sub">Quản lý danh mục, đồ uống và menu bán hàng của quán</p>
         </div>
-        <div class="d-flex gap-2">
-            <% if (CanManageMenu) { %><button type="button" class="btn btn-cafe-outline"
-                data-bs-toggle="modal"
-                data-bs-target="#modalDanhMuc"
-                onclick="moThemDanhMuc();">
-                <i class="bi bi-folder-plus me-1"></i>Quản lý Danh mục (F10)
-            </button><% } %>
+        <div class="moc-banner-art">
+            <img src="Content/moc-banner-art.png" alt="" />
+        </div>
+    </section>
 
-            <% if (CanManageMenu) { %><button type="button" class="btn btn-cafe-primary"
-                data-bs-toggle="modal"
-                data-bs-target="#modalThemDoUong"
-                onclick="moFormThemDoUong();">
-                <i class="bi bi-plus-lg me-1"></i>Thêm đồ uống mới (F06)
-            </button><% } %>
+    <%
+        var _duStats = N9_QLCAFE.CafeData.Query(@"SELECT
+            COUNT(*) AS Tong,
+            SUM(CASE WHEN TrangThaiKinhDoanh='ConHang' THEN 1 ELSE 0 END) AS DangBan,
+            SUM(CASE WHEN TrangThaiKinhDoanh<>'ConHang' THEN 1 ELSE 0 END) AS NgungBan,
+            (SELECT COUNT(*) FROM dbo.danhmuc) AS SoDanhMuc
+            FROM dbo.douong");
+        var _duRow = _duStats.Rows[0];
+        var _duCats = N9_QLCAFE.CafeData.Query(@"SELECT dm.MaDanhMuc, dm.TenDanhMuc, COUNT(du.MaDoUong) AS SoMon
+            FROM dbo.danhmuc dm LEFT JOIN dbo.douong du ON dm.MaDanhMuc = du.MaDanhMuc
+            GROUP BY dm.MaDanhMuc, dm.TenDanhMuc ORDER BY dm.MaDanhMuc");
+    %>
+    <!-- 4 PASTEL KPI CARDS -->
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-3">
+            <div class="kpi-pastel kpi-mint">
+                <div class="kpi-icon-box"><i class="bi bi-cup-hot"></i></div>
+                <div>
+                    <div class="kpi-label">Tổng số đồ uống</div>
+                    <div class="kpi-value"><%: _duRow["Tong"] %></div>
+                    <div class="kpi-sub">Trong thực đơn quán</div>
+                </div>
+                <svg class="kpi-svg-art" viewBox="0 0 64 64" fill="none"><path d="M18 22h28l-3 30a4 4 0 0 1-4 4H25a4 4 0 0 1-4-4l-3-30z" fill="#74c69d"/><rect x="15" y="16" width="34" height="6" rx="3" fill="#52b788"/></svg>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-pastel kpi-blue">
+                <div class="kpi-icon-box"><i class="bi bi-layers"></i></div>
+                <div>
+                    <div class="kpi-label">Số danh mục</div>
+                    <div class="kpi-value"><%: _duRow["SoDanhMuc"] %></div>
+                    <div class="kpi-sub">Nhóm đồ uống</div>
+                </div>
+                <svg class="kpi-svg-art" viewBox="0 0 64 64" fill="none"><path d="M16 26h26v12a12 12 0 0 1-12 12h-2a12 12 0 0 1-12-12V26z" fill="#60a5fa"/><path d="M42 30h4a4 4 0 0 1 0 8h-4" stroke="#3b82f6" stroke-width="3"/></svg>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-pastel kpi-peach">
+                <div class="kpi-icon-box"><i class="bi bi-star"></i></div>
+                <div>
+                    <div class="kpi-label">Đồ uống đang kinh doanh</div>
+                    <div class="kpi-value"><%: _duRow["DangBan"] %></div>
+                    <div class="kpi-sub">Sẵn sàng phục vụ</div>
+                </div>
+                <svg class="kpi-svg-art" viewBox="0 0 64 64" fill="none"><path d="M14 26h30v12a14 14 0 0 1-14 14h-2a14 14 0 0 1-14-14V26z" fill="#f87171"/><ellipse cx="29" cy="26" rx="15" ry="4" fill="#fca5a5"/></svg>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-pastel kpi-lavender">
+                <div class="kpi-icon-box"><i class="bi bi-slash-circle"></i></div>
+                <div>
+                    <div class="kpi-label">Đồ uống ngừng kinh doanh</div>
+                    <div class="kpi-value"><%: _duRow["NgungBan"] %></div>
+                    <div class="kpi-sub">Tạm ẩn khỏi menu</div>
+                </div>
+                <svg class="kpi-svg-art" viewBox="0 0 64 64" fill="none"><path d="M20 20h24l-2.5 34h-19L20 20z" fill="#a78bfa"/><rect x="17" y="14" width="30" height="6" rx="2" fill="#8b5cf6"/></svg>
+            </div>
         </div>
     </div>
 
@@ -44,68 +94,87 @@
             ORDER BY dm.MaDanhMuc">
     </asp:SqlDataSource>
 
-    <div class="card-custom p-3 mb-4">
-        <div class="row g-3 align-items-center">
+    <div class="moc-card p-3 mb-3">
+        <!-- Card Header + Action Buttons -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h5 class="fw-bold mb-0">Danh sách đồ uống trong menu</h5>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <% if (CanManageMenu) { %>
+                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalDanhMuc" onclick="moThemDanhMuc();">
+                    <i class="bi bi-folder-plus me-1"></i>Quản lý danh mục
+                </button>
+                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalThemDoUong" onclick="moFormThemDoUong();">
+                    <i class="bi bi-plus-lg me-1"></i>Thêm đồ uống
+                </button>
+                <% } %>
+                <ul class="nav nav-pills gap-1 ms-1" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active py-1 px-2 rounded-pill small" data-bs-toggle="tab" data-bs-target="#tabBang" type="button" title="Dạng bảng">
+                            <i class="bi bi-table"></i>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link py-1 px-2 rounded-pill small" data-bs-toggle="tab" data-bs-target="#tabLuoiMenu" type="button" title="Dạng lưới Menu">
+                            <i class="bi bi-grid-3x3-gap"></i> Menu
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
 
-            <div class="col-12 col-md-4">
-                <div class="input-group">
-                    <span class="input-group-text bg-light text-primary border-end-0">
+        <!-- Category Filter Pills -->
+        <div class="filter-pills mb-3">
+            <button type="button" class="filter-pill <%= (ddlDanhMucLoc.SelectedValue == "0" || string.IsNullOrEmpty(ddlDanhMucLoc.SelectedValue)) ? "active" : "" %>" onclick="chonDanhMucPill('0')">
+                Tất cả (<%: _duRow["Tong"] %>)
+            </button>
+            <% foreach (System.Data.DataRow cat in _duCats.Rows) {
+                string maCat = Convert.ToString(cat["MaDanhMuc"]);
+            %>
+            <button type="button" class="filter-pill <%= ddlDanhMucLoc.SelectedValue == maCat ? "active" : "" %>" onclick="chonDanhMucPill('<%: maCat %>')">
+                <%: cat["TenDanhMuc"] %> (<%: cat["SoMon"] %>)
+            </button>
+            <% } %>
+        </div>
+
+        <!-- Search & Dropdown Row -->
+        <div class="row g-2 align-items-center">
+            <div class="col-12 col-md-5">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light text-muted border-end-0">
                         <i class="bi bi-search"></i>
                     </span>
-
                     <asp:TextBox ID="txtTimKiem" runat="server"
                         CssClass="form-control border-start-0"
-                        placeholder="Tìm theo tên hoặc mã đồ uống (F09)..."
+                        placeholder="Tìm kiếm đồ uống (tên, mã món...)"
                         AutoPostBack="true"
                         onkeydown="if(event.keyCode==13){event.preventDefault();this.blur();return false;}">
                     </asp:TextBox>
                 </div>
             </div>
-
             <div class="col-6 col-md-3">
-                <asp:DropDownList ID="ddlDanhMucLoc" runat="server"
-                    CssClass="form-select"
-                    AutoPostBack="true">
+                <asp:DropDownList ID="ddlDanhMucLoc" runat="server" CssClass="form-select form-select-sm" AutoPostBack="true" ClientIDMode="Static">
                 </asp:DropDownList>
             </div>
-
-            <div class="col-6 col-md-3">
-                <asp:DropDownList ID="ddlTrangThaiLoc" runat="server"
-                    CssClass="form-select"
-                    AutoPostBack="true">
-                    <asp:ListItem Text="-- Trạng thái kinh doanh (F12) --" Value="TatCa" />
-                    <asp:ListItem Text="Còn hàng (Đang bán)" Value="ConHang" />
+            <div class="col-6 col-md-4">
+                <asp:DropDownList ID="ddlTrangThaiLoc" runat="server" CssClass="form-select form-select-sm" AutoPostBack="true">
+                    <asp:ListItem Text="Tất cả trạng thái" Value="TatCa" />
+                    <asp:ListItem Text="Đang kinh doanh" Value="ConHang" />
                     <asp:ListItem Text="Hết hàng tạm thời" Value="HetHang" />
-                    <asp:ListItem Text="Ngừng kinh doanh (F08)" Value="NgungKinhDoanh" />
+                    <asp:ListItem Text="Ngừng kinh doanh" Value="NgungKinhDoanh" />
                 </asp:DropDownList>
             </div>
-
-            <div class="col-12 col-md-2 text-md-end">
-                <ul class="nav nav-pills nav-pills-blue justify-content-end" role="tablist">
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link active py-1 px-3"
-                            data-bs-toggle="tab"
-                            data-bs-target="#tabBang"
-                            type="button"
-                            title="Dạng bảng quản lý">
-                            <i class="bi bi-table"></i>
-                        </button>
-                    </li>
-
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link py-1 px-3 me-0"
-                            data-bs-toggle="tab"
-                            data-bs-target="#tabLuoiMenu"
-                            type="button"
-                            title="Hiển thị Menu trực quan (F13)">
-                            <i class="bi bi-grid-3x3-gap"></i> Menu (F13)
-                        </button>
-                    </li>
-                </ul>
-            </div>
-
         </div>
     </div>
+
+    <script>
+        function chonDanhMucPill(maDanhMuc) {
+            var ddl = document.getElementById('ddlDanhMucLoc');
+            if (ddl) {
+                ddl.value = maDanhMuc;
+                ddl.dispatchEvent(new Event('change'));
+            }
+        }
+    </script>
 
     <asp:HiddenField ID="hfTabDangMo" runat="server"
         ClientIDMode="Static" Value="#tabBang" />
@@ -195,35 +264,17 @@
                     SelectCommand="SELECT COUNT(*) AS TongSo FROM dbo.douong">
                 </asp:SqlDataSource>
 
-                <div class="card-header-custom">
-                    <div>
-                        <h6 class="fw-bold mb-0">Danh sách Đồ uống trong hệ thống</h6>
-                        <small class="text-muted">
-                            Quy tắc: Mã đồ uống không trùng • Giá bán &gt; 0 • Đồ uống đã có giao dịch chỉ chuyển sang Ngừng kinh doanh
-                        </small>
-                    </div>
-
-                    <asp:Repeater ID="rpTongDoUong" runat="server"
-                        DataSourceID="dsTongDoUong">
-                        <ItemTemplate>
-                            <span class="badge badge-soft-blue">
-                                Tổng: <%# Eval("TongSo") %> sản phẩm
-                            </span>
-                        </ItemTemplate>
-                    </asp:Repeater>
-                </div>
-
                 <div class="table-responsive">
-                    <table class="table table-cafe">
+                    <table class="table table-cafe mb-0">
                         <thead>
                             <tr>
-                                <th>Mã đồ uống</th>
+                                <th>Mã</th>
                                 <th>Hình ảnh</th>
-                                <th>Tên đồ uống & Mô tả</th>
+                                <th>Tên đồ uống</th>
                                 <th>Danh mục</th>
-                                <th>Giá bán (F11)</th>
-                                <th>Trạng thái (F12)</th>
-                                <th class="text-end">Thao tác (F07, F08)</th>
+                                <th>Giá bán</th>
+                                <th>Trạng thái</th>
+                                <th class="text-end">Thao tác</th>
                             </tr>
                         </thead>
 
@@ -233,14 +284,14 @@
                                 OnItemCommand="rpDoUong_ItemCommand">
                                 <ItemTemplate>
                                     <tr>
-                                        <td class="fw-semibold">
+                                        <td class="fw-semibold text-muted small">
                                             <%# Eval("MaDoUong") %>
                                         </td>
 
                                         <td>
                                             <img src='<%# ResolveUrl("~/HinhAnh/") + Eval("HinhAnh") %>'
                                                 alt='<%# Eval("TenDoUong") %>'
-                                                style="width:48px;height:48px;object-fit:cover;border-radius:8px;"
+                                                style="width:44px;height:44px;object-fit:cover;border-radius:10px;border:1px solid #e5ece7;"
                                                 onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" />
 
                                             <span class="small text-muted" style="display:none;">
@@ -249,7 +300,7 @@
                                         </td>
 
                                         <td>
-                                            <div class="fw-semibold">
+                                            <div class="fw-bold text-dark">
                                                 <%# Eval("TenDoUong") %>
                                             </div>
                                             <small class="text-muted">
@@ -257,34 +308,36 @@
                                             </small>
                                         </td>
 
-                                        <td><%# Eval("TenDanhMuc") %></td>
+                                        <td>
+                                            <span class="status-pill status-muted"><%# Eval("TenDanhMuc") %></span>
+                                        </td>
 
-                                        <td class="fw-semibold text-primary">
+                                        <td class="fw-bold text-dark">
                                             <%# Eval("GiaBanHienTai", "{0:N0}") %> đ
                                         </td>
 
                                         <td>
-                                            <span class='<%# Eval("TrangThaiCss") %>'>
-                                                <%# Eval("TrangThaiHienThi") %>
+                                            <span class='<%# Eval("TrangThaiKinhDoanh").ToString() == "ConHang" ? "status-pill status-success" : "status-pill status-danger" %>'>
+                                                ● <%# Eval("TrangThaiHienThi") %>
                                             </span>
                                         </td>
 
-                                        <td class="text-end">
+                                        <td class="text-end text-nowrap">
                                             <asp:LinkButton ID="btnSua" runat="server" Visible="<%# CanManageMenu %>"
-                                                CssClass="btn btn-sm btn-cafe-outline me-1"
+                                                CssClass="btn btn-sm btn-outline-primary me-1"
                                                 CommandName="Sua"
                                                 CommandArgument='<%# Eval("MaDoUong") %>'
-                                                CausesValidation="false">
-                                                <i class="bi bi-pencil-square"></i> Chỉnh sửa
+                                                CausesValidation="false" title="Chỉnh sửa">
+                                                <i class="bi bi-pencil"></i>
                                             </asp:LinkButton>
 
                                             <asp:LinkButton ID="btnXoa" runat="server" Visible="<%# CanManageMenu %>"
                                                 CssClass="btn btn-sm btn-outline-danger"
                                                 CommandName="Xoa"
                                                 CommandArgument='<%# Eval("MaDoUong") %>'
-                                                CausesValidation="false"
+                                                CausesValidation="false" title="Xóa"
                                                 OnClientClick="return confirm('Bạn có chắc chắn muốn xóa đồ uống này? Nếu đồ uống đã có giao dịch, hệ thống sẽ chuyển sang Ngừng kinh doanh.');">
-                                                <i class="bi bi-trash"></i> Xóa
+                                                <i class="bi bi-trash"></i>
                                             </asp:LinkButton>
                                         </td>
                                     </tr>
@@ -292,6 +345,13 @@
                             </asp:Repeater>
                         </tbody>
                     </table>
+                </div>
+                <div class="px-3 py-2 border-top d-flex justify-content-between align-items-center small text-muted">
+                    <asp:Repeater ID="rpTongDoUong" runat="server" DataSourceID="dsTongDoUong">
+                        <ItemTemplate>
+                            <span>Hiển thị tất cả <strong><%# Eval("TongSo") %></strong> đồ uống trong menu</span>
+                        </ItemTemplate>
+                    </asp:Repeater>
                 </div>
             </div>
         </div>
@@ -412,111 +472,94 @@
 
     <div class="modal fade" id="modalThemDoUong" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content border-0 shadow">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
 
-                <div class="modal-header bg-primary text-white">
-                    <h6 class="modal-title fw-bold">
-                        <i class="bi bi-cup-hot me-2"></i>Thông tin Đồ uống (F06 / F07 / F11)
+                <div class="modal-header bg-white border-bottom py-3 px-4">
+                    <h6 class="modal-title fw-bold text-dark">
+                        <i class="bi bi-pencil-square me-2 text-primary"></i>Thông tin đồ uống
                     </h6>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
 
                 <div class="modal-body p-4">
                     <asp:HiddenField ID="hfCheDo" runat="server"
                         ClientIDMode="Static" Value="Them" />
 
-                    <div class="row g-3">
+                    <div class="row g-3 align-items-start">
                         <div class="col-md-4">
-                            <label class="form-label small fw-semibold">
-                                Mã đồ uống <span class="text-danger">*</span>
-                            </label>
-                            <asp:TextBox ID="txtMaDoUong" runat="server"
-                                ClientIDMode="Static"
-                                CssClass="form-control"
-                                placeholder="VD: DU001 (Không trùng)" />
+                            <div class="position-relative rounded-4 overflow-hidden border bg-light d-flex align-items-center justify-content-center" style="aspect-ratio:1/1;">
+                                <img id="imgDrinkPreview" src="Content/moc-logo.svg" alt="Preview" style="width:100%;height:100%;object-fit:cover;" />
+                                <label for="<%= fuHinhAnh.ClientID %>" class="btn btn-sm btn-light rounded-circle shadow-sm position-absolute" style="bottom:10px;right:10px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;" title="Chọn ảnh đồ uống">
+                                    <i class="bi bi-camera text-dark"></i>
+                                </label>
+                            </div>
+                            <div class="mt-2">
+                                <asp:FileUpload ID="fuHinhAnh" runat="server" CssClass="form-control form-control-sm" onchange="previewDrinkImg(this)" />
+                            </div>
                         </div>
 
                         <div class="col-md-8">
-                            <label class="form-label small fw-semibold">
-                                Tên đồ uống <span class="text-danger">*</span>
-                            </label>
-                            <asp:TextBox ID="txtTenDoUong" runat="server"
-                                ClientIDMode="Static"
-                                CssClass="form-control"
-                                placeholder="Nhập tên đồ uống..." />
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">
-                                Danh mục đồ uống (F10) <span class="text-danger">*</span>
-                            </label>
-                            <asp:DropDownList ID="ddlDanhMucForm" runat="server"
-                                CssClass="form-select">
-                            </asp:DropDownList>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">
-                                Giá bán (VNĐ - Lớn hơn 0) (F11) <span class="text-danger">*</span>
-                            </label>
-                            <asp:TextBox ID="txtGiaBan" runat="server"
-                                ClientIDMode="Static"
-                                CssClass="form-control"
-                                TextMode="Number"
-                                placeholder="VD: 35000" />
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Hình ảnh minh họa</label>
-
-                            <asp:FileUpload ID="fuHinhAnh" runat="server"
-                                CssClass="form-control" />
-
-                            <small class="text-muted">
-                                Chọn ảnh JPG, JPEG, PNG, GIF hoặc WEBP.
-                                Khi chỉnh sửa, không chọn ảnh mới thì ảnh hiện tại được giữ nguyên.
-                            </small>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Trạng thái kinh doanh (F12)</label>
-                            <asp:DropDownList ID="ddlTrangThaiForm" runat="server"
-                                ClientIDMode="Static"
-                                CssClass="form-select">
-                                <asp:ListItem Text="Còn hàng (Đang phục vụ)" Value="ConHang" />
-                                <asp:ListItem Text="Hết hàng tạm thời" Value="HetHang" />
-                                <asp:ListItem Text="Ngừng kinh doanh (F08)" Value="NgungKinhDoanh" />
-                            </asp:DropDownList>
-                        </div>
-
-                        <div class="col-12">
-                            <label class="form-label small fw-semibold">Mô tả công thức / hương vị</label>
-                            <asp:TextBox ID="txtMoTa" runat="server"
-                                ClientIDMode="Static"
-                                CssClass="form-control"
-                                TextMode="MultiLine"
-                                Rows="3"
-                                placeholder="Nhập mô tả chi tiết sản phẩm..." />
+                            <div class="row g-2">
+                                <div class="col-sm-4">
+                                    <label class="form-label small fw-semibold">Mã đồ uống <span class="text-danger">*</span></label>
+                                    <asp:TextBox ID="txtMaDoUong" runat="server" ClientIDMode="Static" CssClass="form-control form-control-sm" placeholder="VD: DU001" />
+                                </div>
+                                <div class="col-sm-8">
+                                    <label class="form-label small fw-semibold">Tên đồ uống <span class="text-danger">*</span></label>
+                                    <asp:TextBox ID="txtTenDoUong" runat="server" ClientIDMode="Static" CssClass="form-control form-control-sm" placeholder="Nhập tên đồ uống..." />
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label small fw-semibold">Danh mục <span class="text-danger">*</span></label>
+                                    <asp:DropDownList ID="ddlDanhMucForm" runat="server" CssClass="form-select form-select-sm"></asp:DropDownList>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label small fw-semibold">Giá bán <span class="text-danger">*</span></label>
+                                    <div class="input-group input-group-sm">
+                                        <asp:TextBox ID="txtGiaBan" runat="server" ClientIDMode="Static" CssClass="form-control" TextMode="Number" placeholder="VD: 45000" />
+                                        <span class="input-group-text">đ</span>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-semibold">Mô tả</label>
+                                    <asp:TextBox ID="txtMoTa" runat="server" ClientIDMode="Static" CssClass="form-control form-control-sm" TextMode="MultiLine" Rows="2" MaxLength="200" placeholder="Nhập mô tả hương vị..." oninput="updateDescCount(this)" />
+                                    <div class="text-end text-muted" style="font-size:0.7rem;"><span id="descCount">0</span>/200</div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-semibold">Trạng thái kinh doanh <span class="text-danger">*</span></label>
+                                    <asp:DropDownList ID="ddlTrangThaiForm" runat="server" ClientIDMode="Static" CssClass="form-select form-select-sm">
+                                        <asp:ListItem Text="Đang kinh doanh — Hiển thị trong menu và cho phép đặt món" Value="ConHang" />
+                                        <asp:ListItem Text="Hết hàng tạm thời" Value="HetHang" />
+                                        <asp:ListItem Text="Ngừng kinh doanh — Ẩn khỏi menu, tạm dừng nhận đặt món" Value="NgungKinhDoanh" />
+                                    </asp:DropDownList>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">
-                        Hủy bỏ
-                    </button>
-
-                    <asp:LinkButton ID="btnLuuDoUong" runat="server"
-                        CssClass="btn btn-sm btn-cafe-primary"
-                        OnClick="btnLuuDoUong_Click"
-                        CausesValidation="false">
-                        <i class="bi bi-save me-1"></i>Lưu thông tin đồ uống
+                <div class="modal-footer bg-white border-top px-4 py-3">
+                    <button type="button" class="btn btn-sm btn-outline-secondary px-4" data-bs-dismiss="modal">Hủy</button>
+                    <asp:LinkButton ID="btnLuuDoUong" runat="server" CssClass="btn btn-sm btn-primary px-4" OnClick="btnLuuDoUong_Click" CausesValidation="false">
+                        <i class="bi bi-save me-1"></i>Lưu
                     </asp:LinkButton>
                 </div>
 
             </div>
         </div>
     </div>
+    <script>
+        function previewDrinkImg(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) { document.getElementById('imgDrinkPreview').src = e.target.result; };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+        function updateDescCount(el) {
+            var c = document.getElementById('descCount');
+            if (c) c.textContent = (el.value || '').length;
+        }
+    </script>
 
     <div class="modal fade" id="modalDanhMuc" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
@@ -525,7 +568,7 @@
                 <div class="modal-header bg-primary text-white">
                     <h6 class="modal-title fw-bold">
                         <i class="bi bi-folder2-open me-2"></i>
-                        Quản lý Danh mục Đồ uống (F10)
+                        Quản lý Danh mục Đồ uống
                     </h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>

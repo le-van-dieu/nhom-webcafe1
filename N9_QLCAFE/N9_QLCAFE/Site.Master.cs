@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
 using System.Web;
 using System.Web.Security;
 using System.Web.UI;
@@ -11,6 +13,7 @@ namespace N9_QLCAFE
         protected string AccountName { get; private set; }
         protected string AccountRole { get; private set; }
         protected string EmployeeName { get; private set; }
+        protected string AvatarUrl { get; private set; }
         internal bool CanManageBusiness => AccountRole == "Admin" || AccountRole == "QuanLy";
 
         protected internal static string HomeFor(string role)
@@ -46,6 +49,7 @@ namespace N9_QLCAFE
 
             AccountRole = (string)rows.Rows[0]["VaiTro"];
             EmployeeName = (string)rows.Rows[0]["HoTen"];
+            AvatarUrl = ResolveAvatarUrl(AccountName);
             Session["MaNhanVien"] = (string)rows.Rows[0]["MaNhanVien"];
             Page.ViewStateUserKey = AccountName + ":" + Session.SessionID;
             Response.Cache.SetCacheability(HttpCacheability.NoCache);
@@ -85,6 +89,71 @@ namespace N9_QLCAFE
                     CafeData.Arg("@previous", rows.Rows[0][0]));
                 passwordMessage.Text = updated == 1 ? "Đã đổi mật khẩu." : "Mật khẩu vừa thay đổi. Vui lòng thử lại.";
             }
+            passwordMessage.Visible = true;
+        }
+
+        private string SafeAvatarKey(string accountName)
+        {
+            return Regex.Replace(accountName ?? "user", @"[^a-zA-Z0-9_-]", "_");
+        }
+
+        private string ResolveAvatarUrl(string accountName)
+        {
+            string dir = Server.MapPath("~/Content/avatars");
+            if (Directory.Exists(dir))
+            {
+                string key = SafeAvatarKey(accountName);
+                var match = Directory.GetFiles(dir, key + ".*")
+                    .FirstOrDefault(f => new[] { ".jpg", ".jpeg", ".png", ".webp" }.Contains(Path.GetExtension(f).ToLowerInvariant()));
+                if (match != null)
+                    return "Content/avatars/" + Path.GetFileName(match) + "?v=" + File.GetLastWriteTimeUtc(match).Ticks;
+            }
+            return "Content/moc-avatar.jpg";
+        }
+
+        protected void ChangeAvatar(object sender, EventArgs e)
+        {
+            if (!fuAvatar.HasFile)
+            {
+                passwordMessage.Text = "Vui lòng chọn file ảnh (.jpg, .png, .webp).";
+                passwordMessage.Visible = true;
+                return;
+            }
+            string ext = Path.GetExtension(fuAvatar.FileName).ToLowerInvariant();
+            if (!new[] { ".jpg", ".jpeg", ".png", ".webp" }.Contains(ext))
+            {
+                passwordMessage.Text = "Định dạng ảnh không hợp lệ. Chỉ hỗ trợ JPG, PNG hoặc WEBP.";
+                passwordMessage.Visible = true;
+                return;
+            }
+            if (fuAvatar.PostedFile.ContentLength > 2 * 1024 * 1024)
+            {
+                passwordMessage.Text = "Ảnh đại diện tối đa 2 MB.";
+                passwordMessage.Visible = true;
+                return;
+            }
+            string dir = Server.MapPath("~/Content/avatars");
+            Directory.CreateDirectory(dir);
+            string key = SafeAvatarKey(AccountName);
+            foreach (var old in Directory.GetFiles(dir, key + ".*"))
+                File.Delete(old);
+            fuAvatar.SaveAs(Path.Combine(dir, key + ext));
+            AvatarUrl = ResolveAvatarUrl(AccountName);
+            passwordMessage.Text = "Đã cập nhật ảnh đại diện thành công.";
+            passwordMessage.Visible = true;
+        }
+
+        protected void ResetAvatar(object sender, EventArgs e)
+        {
+            string dir = Server.MapPath("~/Content/avatars");
+            if (Directory.Exists(dir))
+            {
+                string key = SafeAvatarKey(AccountName);
+                foreach (var old in Directory.GetFiles(dir, key + ".*"))
+                    File.Delete(old);
+            }
+            AvatarUrl = "Content/moc-avatar.jpg";
+            passwordMessage.Text = "Đã khôi phục ảnh đại diện mặc định.";
             passwordMessage.Visible = true;
         }
     }

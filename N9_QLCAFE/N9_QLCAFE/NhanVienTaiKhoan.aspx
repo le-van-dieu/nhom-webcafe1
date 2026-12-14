@@ -4,23 +4,26 @@
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
-    <!-- HEADER -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
-        <div>
-            <span class="badge badge-soft-blue mb-1">Phân hệ F04 - F05 & F45 - F50 • Phụ trách: Nguyễn Nhật Anh</span>
-            <h4 class="fw-bold mb-0 text-dark">Quản lý Hồ sơ Nhân viên, Tài khoản & Phân quyền</h4>
+    <!-- HERO BANNER -->
+    <section class="moc-banner">
+        <div class="moc-banner-text">
+            <div class="moc-banner-title">Nhân viên &amp; Phân quyền <span style="color:#2d6a4f;">Mộc Café</span> 🌿</div>
+            <p class="moc-banner-sub">Quản lý hồ sơ nhân viên, chức vụ, tài khoản và phân quyền hệ thống</p>
         </div>
-        <div class="d-flex flex-wrap gap-2">
-            <button type="button" class="btn btn-cafe-outline" data-bs-toggle="modal" data-bs-target="#modalChucVu">
-                <i class="bi bi-briefcase me-1"></i>Quản lý Chức vụ (F49)
-            </button>
-            <asp:LinkButton runat="server" CssClass="btn btn-cafe-outline" OnClick="NewAccount">
-                <i class="bi bi-person-lock me-1"></i>Tạo Tài khoản (F05, F50)
-            </asp:LinkButton>
-            <asp:LinkButton ID="btnMoModalThem" runat="server" CssClass="btn btn-cafe-primary" OnClick="btnMoModalThem_Click">
-                <i class="bi bi-person-plus-fill me-1"></i>Thêm Nhân viên mới (F45)
-            </asp:LinkButton>
+        <div class="moc-banner-art">
+            <img src="Content/moc-banner-art.png" alt="" />
         </div>
+    </section>
+    <div class="d-flex flex-wrap justify-content-end gap-2 mb-3">
+        <button type="button" class="btn btn-sm btn-outline-primary bg-white" data-bs-toggle="modal" data-bs-target="#modalChucVu">
+            <i class="bi bi-briefcase me-1"></i>Quản lý chức vụ
+        </button>
+        <asp:LinkButton runat="server" CssClass="btn btn-sm btn-outline-primary bg-white" OnClick="NewAccount">
+            <i class="bi bi-person-lock me-1"></i>Tạo tài khoản
+        </asp:LinkButton>
+        <asp:LinkButton ID="btnMoModalThem" runat="server" CssClass="btn btn-sm btn-primary" OnClick="btnMoModalThem_Click">
+            <i class="bi bi-person-plus-fill me-1"></i>Thêm nhân viên mới
+        </asp:LinkButton>
     </div>
 
     <!-- THANH ĐIỀU HƯỚNG TAB & BỘ LỌC TÌM KIẾM (F48) -->
@@ -29,12 +32,12 @@
             <ul class="nav nav-pills nav-pills-blue" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabHoSoNhanVien" type="button">
-                        <i class="bi bi-people-fill me-1"></i>Hồ sơ Nhân viên (F45 - F49)
+                        <i class="bi bi-people-fill me-1"></i>Hồ sơ Nhân viên
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
                     <button class="nav-link me-0" data-bs-toggle="tab" data-bs-target="#tabTaiKhoanPhanQuyen" type="button">
-                        <i class="bi bi-shield-lock-fill me-1"></i>Tài khoản & Phân quyền (F04, F05, F50)
+                        <i class="bi bi-shield-lock-fill me-1"></i>Tài khoản &amp; Phân quyền
                     </button>
                 </li>
             </ul>
@@ -42,7 +45,7 @@
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <div class="input-group input-group-sm" style="width: 250px;">
                     <span class="input-group-text bg-light text-primary border-end-0"><i class="bi bi-search"></i></span>
-                    <asp:TextBox ID="txtTimKiem" runat="server" CssClass="form-control border-start-0" placeholder="Tìm mã NV, họ tên, SĐT (F48)..." />
+                    <asp:TextBox ID="txtTimKiem" runat="server" CssClass="form-control border-start-0" placeholder="Tìm mã NV, họ tên, SĐT..." />
                 </div>
                 <asp:DropDownList ID="ddlBoLocChucVu" runat="server" CssClass="form-select form-select-sm" style="width: 180px;" AutoPostBack="true" OnSelectedIndexChanged="btnTimKiem_Click">
                 </asp:DropDownList>
@@ -70,11 +73,11 @@
                                 <th>Họ tên & Ngày sinh</th>
                                 <th>Giới tính</th>
                                 <th>Liên hệ (SĐT / Email / Địa chỉ)</th>
-                                <th>Chức vụ (F49)</th>
+                                <th>Chức vụ</th>
                                 <th>Ngày vào làm</th>
-                                <th>Tài khoản (F50)</th>
+                                <th>Tài khoản</th>
                                 <th>Trạng thái</th>
-                                <th class="text-end">Thao tác (F46, F47)</th>
+                                <th class="text-end">Thao tác</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -98,8 +101,8 @@
                                             <%# Eval("TenDangNhap") != DBNull.Value ? "<span class='badge bg-success'>Đã cấp (" + Eval("TenDangNhap") + ")</span>" : "<span class='badge bg-warning text-dark'>Chưa có</span>" %>
                                         </td>
                                         <td>
-                                            <span class='badge <%# Eval("TrangThaiLamViec").ToString() == "DangLamViec" ? "bg-primary" : "bg-secondary" %>'>
-                                                <%# Eval("TrangThaiLamViec") %>
+                                            <span class='badge <%# Eval("TrangThaiLamViec").ToString() == "DangLamViec" ? "badge-soft-success" : "bg-secondary" %>'>
+                                                <%# Eval("TrangThaiLamViec").ToString() == "DangLamViec" ? "Đang làm việc" : (Eval("TrangThaiLamViec").ToString() == "TamNghi" ? "Tạm nghỉ" : "Đã nghỉ việc") %>
                                             </span>
                                         </td>
                                         <td class="text-end">
@@ -134,8 +137,8 @@
                     <div class="card-custom h-100">
                         <div class="card-header-custom">
                             <div>
-                                <h6 class="fw-bold mb-0 text-dark">Danh sách Tài khoản Hệ thống (F05, F50)</h6>
-                                <small class="text-muted">Mỗi nhân viên chỉ liên kết với tài khoản phù hợp • Mật khẩu mã hóa (NF02)</small>
+                                <h6 class="fw-bold mb-0 text-dark">Danh sách Tài khoản Hệ thống</h6>
+                                <small class="text-muted">Mỗi nhân viên liên kết với một tài khoản đăng nhập riêng biệt</small>
                             </div>
                             <asp:LinkButton runat="server" CssClass="btn btn-sm btn-cafe-primary" OnClick="NewAccount">
                                 <i class="bi bi-plus-lg"></i> Cấp tài khoản
@@ -146,10 +149,10 @@
                                 <thead>
                                     <tr>
                                         <th>Tên đăng nhập</th>
-                                        <th>Nhân viên gắn kết (F50)</th>
-                                        <th>Vai trò (F04)</th>
+                                        <th>Nhân viên gắn kết</th>
+                                        <th>Vai trò</th>
                                         <th>Trạng thái</th>
-                                        <th class="text-end">Xử lý (F03, F05)</th>
+                                        <th class="text-end">Xử lý</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -180,12 +183,12 @@
                     </div>
                 </div>
 
-                <!-- Bảng Ma trận Phân quyền (F04, NF03) -->
+                <!-- Bảng Ma trận Phân quyền -->
                 <div class="col-12 col-xl-5">
                     <div class="card-custom h-100">
                         <div class="card-header-custom">
                             <div>
-                                <h6 class="fw-bold mb-0 text-dark">Ma trận Phân quyền Vai trò (F04 / NF03)</h6>
+                                <h6 class="fw-bold mb-0 text-dark">Ma trận Phân quyền Vai trò</h6>
                                 <small class="text-muted">Nhân viên không được truy cập chức năng quản trị nếu không có quyền</small>
                             </div>
                         </div>
@@ -201,37 +204,37 @@
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td class="text-start fw-semibold">Nhân sự, tài khoản & phân quyền</td>
+                                        <td class="text-start fw-semibold">Nhân sự, tài khoản &amp; phân quyền</td>
                                         <td><i class="bi bi-check-circle-fill text-primary"></i></td>
                                         <td><i class="bi bi-dash-circle text-muted"></i></td>
                                         <td><i class="bi bi-dash-circle text-muted"></i></td>
                                     </tr>
                                     <tr>
-                                        <td class="text-start fw-semibold">Quản lý Đồ uống, Menu & Giá (F06 - F12)</td>
+                                        <td class="text-start fw-semibold">Quản lý Đồ uống, Menu &amp; Giá</td>
                                         <td><i class="bi bi-check-circle-fill text-primary"></i></td>
                                         <td><i class="bi bi-check-circle-fill text-primary"></i></td>
-                                        <td><span class="badge bg-light text-dark border">Chỉ xem (F13)</span></td>
+                                        <td><span class="badge bg-light text-dark border">Chỉ xem</span></td>
                                     </tr>
                                     <tr>
-                                        <td class="text-start fw-semibold">Bàn, Đặt bàn & Chuyển bàn (F14 - F26)</td>
-                                        <td><i class="bi bi-check-circle-fill text-primary"></i></td>
-                                        <td><i class="bi bi-check-circle-fill text-primary"></i></td>
-                                        <td><i class="bi bi-check-circle-fill text-primary"></i></td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-start fw-semibold">Gọi món & Thanh toán Hóa đơn (F27 - F44)</td>
+                                        <td class="text-start fw-semibold">Bàn, Đặt bàn &amp; Chuyển bàn</td>
                                         <td><i class="bi bi-check-circle-fill text-primary"></i></td>
                                         <td><i class="bi bi-check-circle-fill text-primary"></i></td>
                                         <td><i class="bi bi-check-circle-fill text-primary"></i></td>
                                     </tr>
                                     <tr>
-                                        <td class="text-start fw-semibold">Áp dụng Giảm giá đặc biệt (F38)</td>
+                                        <td class="text-start fw-semibold">Gọi món &amp; Thanh toán Hóa đơn</td>
+                                        <td><i class="bi bi-check-circle-fill text-primary"></i></td>
+                                        <td><i class="bi bi-check-circle-fill text-primary"></i></td>
+                                        <td><i class="bi bi-check-circle-fill text-primary"></i></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-start fw-semibold">Áp dụng Giảm giá đặc biệt</td>
                                         <td><i class="bi bi-check-circle-fill text-primary"></i></td>
                                         <td><i class="bi bi-check-circle-fill text-primary"></i></td>
                                         <td><i class="bi bi-dash-circle text-muted"></i></td>
                                     </tr>
                                     <tr>
-                                        <td class="text-start fw-semibold">Thống kê Doanh thu (F51 - F58)</td>
+                                        <td class="text-start fw-semibold">Thống kê Doanh thu</td>
                                         <td><i class="bi bi-check-circle-fill text-primary"></i></td>
                                         <td><i class="bi bi-check-circle-fill text-primary"></i></td>
                                         <td><i class="bi bi-dash-circle text-muted"></i></td>
@@ -250,7 +253,7 @@
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content border-0 shadow">
                 <div class="modal-header bg-primary text-white">
-                    <h6 class="modal-title fw-bold"><i class="bi bi-person-vcard me-2"></i>Hồ sơ Nhân viên (F45 / F46)</h6>
+                    <h6 class="modal-title fw-bold"><i class="bi bi-person-vcard me-2"></i>Hồ sơ Nhân viên</h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
@@ -283,7 +286,7 @@
                             <asp:TextBox ID="txtEmail" runat="server" TextMode="Email" CssClass="form-control" placeholder="ten@quanlycafe.com" />
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label small fw-semibold">Chức vụ (F49) <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-semibold">Chức vụ <span class="text-danger">*</span></label>
                             <asp:DropDownList ID="ddlChucVuModal" runat="server" CssClass="form-select"></asp:DropDownList>
                         </div>
                         <div class="col-md-4">
@@ -318,12 +321,12 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow">
                 <div class="modal-header bg-primary text-white">
-                    <h6 class="modal-title fw-bold"><i class="bi bi-person-lock me-2"></i>Quản lý Tài khoản & Phân quyền (F04 / F05 / F50)</h6>
+                    <h6 class="modal-title fw-bold"><i class="bi bi-person-lock me-2"></i>Quản lý Tài khoản &amp; Phân quyền</h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold">Gắn với Nhân viên (F50) <span class="text-danger">*</span></label>
+                        <label class="form-label small fw-semibold">Gắn với Nhân viên <span class="text-danger">*</span></label>
                         <asp:DropDownList ID="ddlNhanVienTaiKhoan" runat="server" CssClass="form-select"></asp:DropDownList>
                     </div>
                     <div class="mb-3">
@@ -331,12 +334,12 @@
                         <asp:TextBox ID="txtTenDangNhap" runat="server" CssClass="form-control" placeholder="Nhập username..." />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold">Mật khẩu khởi tạo / Đặt lại (NF02)</label>
+                        <label class="form-label small fw-semibold">Mật khẩu khởi tạo / Đặt lại</label>
                         <asp:TextBox ID="txtMatKhau" runat="server" TextMode="Password" CssClass="form-control" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự" />
                     </div>
                     <div class="row g-2">
                         <div class="col-6">
-                            <label class="form-label small fw-semibold">Vai trò Phân quyền (F04)</label>
+                            <label class="form-label small fw-semibold">Vai trò Phân quyền</label>
                             <asp:DropDownList ID="ddlVaiTro" runat="server" CssClass="form-select">
                                 <asp:ListItem Text="Admin" Value="Admin" />
                                 <asp:ListItem Text="Quản lý" Value="QuanLy" />
@@ -345,7 +348,7 @@
                             </asp:DropDownList>
                         </div>
                         <div class="col-6">
-                            <label class="form-label small fw-semibold">Trạng thái Tài khoản (F05)</label>
+                            <label class="form-label small fw-semibold">Trạng thái Tài khoản</label>
                             <asp:DropDownList ID="ddlTrangThaiKhoa" runat="server" CssClass="form-select">
                                 <asp:ListItem Text="Đang hoạt động" Value="0" />
                                 <asp:ListItem Text="Khóa tài khoản" Value="1" />
@@ -366,7 +369,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow">
                 <div class="modal-header bg-primary text-white">
-                    <h6 class="modal-title fw-bold"><i class="bi bi-briefcase me-2"></i>Quản lý Vị trí & Chức vụ làm việc (F49)</h6>
+                    <h6 class="modal-title fw-bold"><i class="bi bi-briefcase me-2"></i>Quản lý Vị trí &amp; Chức vụ làm việc</h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">

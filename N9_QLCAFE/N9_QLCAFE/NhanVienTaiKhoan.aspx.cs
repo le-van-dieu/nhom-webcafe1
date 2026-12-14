@@ -525,7 +525,7 @@ namespace N9_QLCAFE
                     ddlBoLocChucVu.DataTextField = "TenChucVu";
                     ddlBoLocChucVu.DataValueField = "MaChucVu";
                     ddlBoLocChucVu.DataBind();
-                    ddlBoLocChucVu.Items.Insert(0, new ListItem("-- Tất cả chức vụ (F49) --", "0"));
+                    ddlBoLocChucVu.Items.Insert(0, new ListItem("-- Tất cả chức vụ --", "0"));
                 }
 
                 using (SqlCommand cmd = new SqlCommand("SELECT MaNhanVien, HoTen FROM nhanvien", conn))

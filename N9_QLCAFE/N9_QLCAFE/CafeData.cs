@@ -7,7 +7,7 @@ using System.Text;
 
 namespace N9_QLCAFE
 {
-    internal static class CafeData
+    public static class CafeData
     {
         internal static SqlConnection Open()
         {
@@ -21,7 +21,7 @@ namespace N9_QLCAFE
             return new SqlParameter(name, value ?? DBNull.Value);
         }
 
-        internal static DataTable Query(string sql, params SqlParameter[] parameters)
+        public static DataTable Query(string sql, params SqlParameter[] parameters)
         {
             using (var connection = Open())
             using (var command = new SqlCommand(sql, connection))

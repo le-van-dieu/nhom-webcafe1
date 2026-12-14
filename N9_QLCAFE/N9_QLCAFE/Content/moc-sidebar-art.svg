@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" fill="none">
+  <!-- Soft sage wave -->
+  <path d="M0 120V68C45 42 115 48 165 78C195 96 220 92 240 80V120H0Z" fill="#e6f2ea"/>
+  <!-- Botanical leaves -->
+  <path d="M18 112C8 92 14 70 28 62C34 80 30 98 18 112Z" fill="#95c8a6" fill-opacity="0.7"/>
+  <path d="M210 116C205 95 214 75 228 68C232 88 224 104 210 116Z" fill="#7bb68e" fill-opacity="0.65"/>
+  <path d="M196 118C184 106 184 92 192 84C202 92 204 106 196 118Z" fill="#a8d5b6" fill-opacity="0.8"/>
+  <!-- Saucer -->
+  <ellipse cx="118" cy="100" rx="52" ry="12" fill="#f3efe8" stroke="#ded6c8" stroke-width="1.5"/>
+  <!-- Cup body -->
+  <path d="M84 58H150V74C150 88.3594 138.359 100 124 100H110C95.6406 100 84 88.3594 84 74V58Z" fill="#ffffff" stroke="#e4ddd1" stroke-width="1.5"/>
+  <!-- Handle -->
+  <path d="M150 64H156C161.523 64 166 68.4772 166 74C166 79.5228 161.523 84 156 84H150" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M150 64H156C161.523 64 166 68.4772 166 74C166 79.5228 161.523 84 156 84H150" stroke="#e4ddd1" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Latte art top -->
+  <ellipse cx="117" cy="58" rx="33" ry="11" fill="#c5976b"/>
+  <path d="M117 51C112 51 109 55 113 58C115 60 117 63 117 63C117 63 119 60 121 58C125 55 122 51 117 51Z" fill="#f7efe4"/>
+  <!-- Coffee beans -->
+  <ellipse cx="64" cy="96" rx="7" ry="4.5" transform="rotate(-25 64 96)" fill="#6f4e37"/>
+  <ellipse cx="78" cy="106" rx="6.5" ry="4" transform="rotate(15 78 106)" fill="#5a3d28"/>
+  <ellipse cx="164" cy="105" rx="6.5" ry="4" transform="rotate(-10 164 105)" fill="#6f4e37"/>
+</svg>

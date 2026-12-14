@@ -4,20 +4,23 @@
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
-    <!-- HEADER -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
-        <div>
-            <span class="badge badge-soft-blue mb-1">Phạm vi hệ thống (Mục 1.2 & 1.3) • Quản lý Khách hàng & Thành viên</span>
-            <h4 class="fw-bold mb-0 text-dark">Quản lý Thông tin Khách hàng & Ưu đãi</h4>
+    <!-- HERO BANNER -->
+    <section class="moc-banner">
+        <div class="moc-banner-text">
+            <div class="moc-banner-title">Khách hàng <span style="color:#2d6a4f;">Mộc Café</span> 🌿</div>
+            <p class="moc-banner-sub">Quản lý thông tin khách hàng thành viên, tích điểm và ưu đãi</p>
         </div>
-        <div class="d-flex flex-wrap gap-2">
-            <a href="BanVaDatBan.aspx" class="btn btn-cafe-outline">
-                <i class="bi bi-calendar2-plus me-1"></i>Đặt bàn cho khách (F21)
-            </a>
-            <asp:LinkButton ID="btnMoModalThem" runat="server" CssClass="btn btn-cafe-primary" OnClick="btnMoModalThem_Click">
-                <i class="bi bi-person-plus-fill me-1"></i>Thêm Khách hàng mới
-            </asp:LinkButton>
+        <div class="moc-banner-art">
+            <img src="Content/moc-banner-art.png" alt="" />
         </div>
+    </section>
+    <div class="d-flex flex-wrap justify-content-end gap-2 mb-3">
+        <a href="BanVaDatBan.aspx?tab=datban" class="btn btn-sm btn-outline-primary bg-white">
+            <i class="bi bi-calendar2-plus me-1"></i>Đặt bàn cho khách
+        </a>
+        <asp:LinkButton ID="btnMoModalThem" runat="server" CssClass="btn btn-sm btn-primary" OnClick="btnMoModalThem_Click">
+            <i class="bi bi-person-plus-fill me-1"></i>Thêm khách hàng mới
+        </asp:LinkButton>
     </div>
 
     <!-- THỐNG KÊ NHANH KHÁCH HÀNG -->
@@ -39,7 +42,7 @@
                 <div>
                     <div class="text-muted small fw-medium">Khách hàng thân thiết (VIP)</div>
                     <asp:Literal ID="litKhachVIP" runat="server" Text="<h3 class='fw-bold my-1 text-primary'>0 khách</h3>" />
-                    <div class="small text-muted">Ưu đãi giảm giá 10% (F38)</div>
+                    <div class="small text-muted">Ưu đãi giảm giá 10%</div>
                 </div>
                 <div class="stat-icon">
                     <i class="bi bi-award-fill"></i>
@@ -49,7 +52,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="stat-card">
                 <div>
-                    <div class="text-muted small fw-medium">Khách đặt bàn hôm nay (F26)</div>
+                    <div class="text-muted small fw-medium">Khách đặt bàn hôm nay</div>
                     <asp:Literal ID="litDatBanHomNay" runat="server" Text="<h3 class='fw-bold my-1 text-dark'>0 lượt</h3>" />
                     <div class="small text-muted">Lịch hẹn trong ngày</div>
                 </div>
@@ -63,7 +66,7 @@
                 <div>
                     <div class="text-muted small fw-medium">Tổng doanh thu từ KH</div>
                     <asp:Literal ID="litTongChiTieu" runat="server" Text="<h3 class='fw-bold my-1 text-primary'>0 đ</h3>" />
-                    <div class="small text-muted">Theo lịch sử hóa đơn (F44)</div>
+                    <div class="small text-muted">Theo lịch sử hóa đơn</div>
                 </div>
                 <div class="stat-icon">
                     <i class="bi bi-cash-stack"></i>
@@ -84,7 +87,7 @@
             <div class="col-6 col-md-4">
                 <asp:DropDownList ID="ddlLocHang" runat="server" CssClass="form-select">
                     <asp:ListItem Text="-- Tất cả hạng thành viên --" Value="0" />
-                    <asp:ListItem Text="Khách VIP (Giảm 10% - F38)" Value="VIP" />
+                    <asp:ListItem Text="Khách VIP (Giảm 10%)" Value="VIP" />
                     <asp:ListItem Text="Thành viên Thân thiết (Giảm 5%)" Value="ThanThiet" />
                     <asp:ListItem Text="Khách vãng lai / Mới" Value="Moi" />
                 </asp:DropDownList>
@@ -100,7 +103,7 @@
         <div class="card-header-custom">
             <div>
                 <h6 class="fw-bold mb-0 text-dark">Danh sách Khách hàng đặt bàn & sử dụng dịch vụ</h6>
-                <small class="text-muted">Liên kết trực tiếp với lịch sử Đặt bàn (F21 - F26) và Chương trình Giảm giá thanh toán (F38)</small>
+                <small class="text-muted">Liên kết trực tiếp với lịch sử Đặt bàn và Chương trình Giảm giá thanh toán</small>
             </div>
             <asp:Label ID="lblHienThi" runat="server" CssClass="badge badge-soft-blue" Text="Hiển thị: 0 khách hàng" />
         </div>
@@ -127,7 +130,7 @@
                                 <td><i class="bi bi-telephone text-muted me-1"></i><%# Eval("SoDienThoai") %></td>
                                 <td>
                                     <span class='badge <%# Eval("HangThanhVien").ToString() == "VIP" ? "bg-danger" : (Eval("HangThanhVien").ToString() == "ThanThiet" ? "bg-success" : "bg-secondary") %>'>
-                                        <%# Eval("HangThanhVien") %>
+                                        <%# Eval("HangThanhVien").ToString() == "VIP" ? "VIP" : (Eval("HangThanhVien").ToString() == "ThanThiet" ? "Thân thiết" : "Mới") %>
                                     </span>
                                 </td>
                                 <td class="text-center"><span class="badge bg-light text-dark border"><%# Eval("SoLanDen") %> lần</span></td>
@@ -177,7 +180,7 @@
                             <asp:TextBox ID="txtSoDienThoai" runat="server" TextMode="Phone" CssClass="form-control" placeholder="VD: 0909xxxxxx" />
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Hạng khách hàng (F38)</label>
+                            <label class="form-label small fw-semibold">Hạng khách hàng</label>
                             <asp:DropDownList ID="ddlHangThanhVien" runat="server" CssClass="form-select">
                                 <asp:ListItem Text="Khách mới (Mặc định)" Value="Moi" />
                                 <asp:ListItem Text="Thành viên Thân thiết (-5%)" Value="ThanThiet" />

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#234d3a" fill-opacity="0.35"/>
+  <!-- Steam & Leaves -->
+  <path d="M24 18C24 14 27 11 27 8" stroke="#d8f3dc" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M32 17C32 13 35 10 35 7" stroke="#d8f3dc" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M40 16C42 11 47 9 50 10C50 14 47 18 40 16Z" fill="#95d5b2"/>
+  <path d="M36 14C34 10 30 8 26 9C27 13 31 16 36 14Z" fill="#74c69d"/>
+  <!-- Cup -->
+  <path d="M16 25H44V35C44 43.2843 37.2843 50 29 50H31C22.7157 50 16 43.2843 16 35V25Z" fill="#ffffff"/>
+  <path d="M44 28H48C50.7614 28 53 30.2386 53 33C53 35.7614 50.7614 38 48 38H44" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Saucer -->
+  <path d="M13 52H47" stroke="#d8f3dc" stroke-width="3" stroke-linecap="round"/>
+</svg>
