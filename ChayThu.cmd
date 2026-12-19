@@ -19,7 +19,7 @@ if not defined MOC_CAFE_NO_BROWSER start "" /b powershell.exe -NoProfile -Comman
 if errorlevel 1 goto failed
 exit /b 0
 :missing
-echo Can Visual Studio voi ASP.NET and web development, IIS Express, .NET 4.7.2 va SQL LocalDB 2017 tro len.
+echo Can Visual Studio voi ASP.NET and web development, IIS Express, .NET 4.7.2 va SQL Server Express 2017 tro len.
 :failed
 echo Xem muc Chay thu trong README.md. Ban cung co the mo N9_QLCAFE.sln va nhan F5.
 pause

@@ -1,4 +1,4 @@
-﻿param([string]$Connection='Data Source=(localdb)\SQLEXPRESS;Initial Catalog=quanlyquancafe;Integrated Security=True')
+﻿param([string]$Connection='Data Source=.\SQLEXPRESS;Initial Catalog=quanlyquancafe;Integrated Security=True')
 $ErrorActionPreference='Stop'
 $db=[Data.SqlClient.SqlConnection]::new($Connection)
 try {

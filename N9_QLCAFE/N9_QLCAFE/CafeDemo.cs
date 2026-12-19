@@ -16,7 +16,7 @@ namespace N9_QLCAFE
 #if DEBUG
                 if (ConfigurationManager.AppSettings["CafeLocalDemo"] != "true") return false;
                 var db = new SqlConnectionStringBuilder(ConfigurationManager.ConnectionStrings["quanlyquancafeConnectionString"].ConnectionString);
-                return db.IntegratedSecurity && db.DataSource == @"(localdb)\MSSQLLocalDB" &&
+                return db.IntegratedSecurity && db.DataSource == @".\SQLEXPRESS" &&
                     db.InitialCatalog == "MocCafe_Nhom9_Demo" && string.IsNullOrEmpty(db.AttachDBFilename) &&
                     ConfigurationManager.AppSettings["CafeQrAccount"] == "DEMO";
 #else
@@ -32,7 +32,7 @@ namespace N9_QLCAFE
             {
                 ctx.Response.StatusCode=403;
                 ctx.Response.TrySkipIisCustomErrors=true;
-                ctx.Response.Write("Chỉ mở bản thử tại localhost với cấu hình Debug và LocalDB của nhóm.");
+                ctx.Response.Write("Chỉ mở bản thử tại localhost với cấu hình Debug và SQL Server Express của nhóm.");
                 ctx.ApplicationInstance.CompleteRequest();
                 return;
             }
@@ -48,7 +48,7 @@ namespace N9_QLCAFE
                     ctx.Response.StatusCode=503;
                     ctx.Response.TrySkipIisCustomErrors=true;
                     ctx.Response.ContentType="text/plain; charset=utf-8";
-                    ctx.Response.Write("Chưa mở được dữ liệu thử Mộc Café. Kiểm tra SQL Server Express LocalDB 2017 trở lên trong Visual Studio Installer, sau đó tải lại trang.\r\n"+e.GetBaseException().Message);
+                    ctx.Response.Write("Chưa mở được dữ liệu thử Mộc Café. Kiểm tra SQL Server Express 2017 trở lên trong Visual Studio Installer, sau đó tải lại trang.\r\n"+e.GetBaseException().Message);
                     ctx.ApplicationInstance.CompleteRequest();
                 }
             }
@@ -79,7 +79,7 @@ namespace N9_QLCAFE
             using(var db=new SqlConnection(options.ConnectionString))
             {
                 db.Open();
-                Execute(db,@"IF CONVERT(int,SERVERPROPERTY('ProductMajorVersion'))<14 THROW 50001,N'Cần LocalDB từ 2017.',1;
+                Execute(db,@"IF CONVERT(int,SERVERPROPERTY('ProductMajorVersion'))<14 THROW 50001,N'Cần SQL Server Express 2017 trở lên.',1;
                     DECLARE @lock int;
                     EXEC @lock=sp_getapplock @Resource=N'MocCafe_Nhom9_Demo_Setup',@LockMode='Exclusive',@LockOwner='Session',@LockTimeout=60000;
                     IF @lock<0 THROW 50001,N'Đang tạo dữ liệu ở cửa sổ khác. Hãy tải lại.',1;

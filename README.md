@@ -1,6 +1,6 @@
 ﻿# N9_QLCAFE - HỆ THỐNG QUẢN LÝ CỬA HÀNG CAFÉ (NHÓM 9)
 
-> **Chạy thử ngay** — Giải nén → mở **N9_QLCAFE.sln** → **Debug / IIS Express** → **F5** → đăng nhập `admin` / `admin`. Cần SQL Server Express LocalDB. [Xem hướng dẫn và tài khoản](#3-chạy-thử-bằng-visual-studio).
+> **Chạy thử ngay** — Giải nén → mở **N9_QLCAFE.sln** → **Debug / IIS Express** → **F5** → đăng nhập `admin` / `admin`. Cần SQL Server Express. [Xem hướng dẫn và tài khoản](#3-chạy-thử-bằng-visual-studio).
 
 > **Dự án môn học:** Lập trình Web / Ứng dụng Web  
 > **Nền tảng:** ASP.NET Web Forms (.NET Framework 4.7.2), Bootstrap 5, SQL Server
@@ -68,7 +68,7 @@ Theo tài liệu đặc tả **Nhóm 9.docx** (Mục 5):
 
 1. Tải nhánh `main`, giải nén toàn bộ hoặc dùng `git clone`. Mở **N9_QLCAFE.sln** ở thư mục gốc. Nếu Visual Studio yêu cầu chọn dự án khởi động, chọn **N9_QLCAFE**.
 2. Chọn **Debug**, **IIS Express**, nhấn **F5** hoặc **Ctrl+F5**. Có thể chạy **ChayThu.cmd** thay cho việc mở Visual Studio. Nếu máy hỏi chứng chỉ phát triển khi truy cập HTTPS, dùng ChayThu.cmd để thử qua HTTP localhost.
-3. Chờ trang đăng nhập. Lần đầu ứng dụng tự tạo `MocCafe_Nhom9_Demo` trong `(localdb)\MSSQLLocalDB`, tạo các bảng, nạp món, bàn, công thức và kho mẫu. Không cần SSMS, sửa Web.config hoặc chạy SQL thủ công. Các lần sau dữ liệu thử được giữ lại trên máy đó.
+3. Chờ trang đăng nhập. Lần đầu ứng dụng tự tạo `MocCafe_Nhom9_Demo` trong `.\SQLEXPRESS`, tạo các bảng, nạp món, bàn, công thức và kho mẫu. Không cần SSMS, sửa Web.config hoặc chạy SQL thủ công. Các lần sau dữ liệu thử được giữ lại trên máy đó.
 
 | Tài khoản | Mật khẩu thử | Vai trò |
 |---|---|---|
@@ -76,7 +76,7 @@ Theo tài liệu đặc tả **Nhóm 9.docx** (Mục 5):
 | `thungan01` | `Test@12345` | Thu ngân |
 | `phache01` | `Test@12345` | Nhân viên |
 
-**Yêu cầu trên Windows** — Trong Visual Studio Installer → Modify, kiểm tra **ASP.NET and web development**, **IIS Express**, **.NET Framework 4.7.2 targeting pack / SDK** và **SQL Server Express LocalDB** 2017 trở lên. Nếu báo thiếu MSB3644, cài targeting pack 4.7.2. Nếu báo chưa mở được dữ liệu, kiểm tra LocalDB và chạy lại. Chỉ cài SSMS hoặc bản SQL Server thông thường có thể vẫn thiếu LocalDB. Khi có lỗi đường dẫn, thử giải nén vào thư mục ngắn như `C:\Code\Cafe`.
+**Yêu cầu trên Windows** — Trong Visual Studio Installer → Modify, kiểm tra **ASP.NET and web development**, **IIS Express**, **.NET Framework 4.7.2 targeting pack / SDK** và **SQL Server Express** 2017 trở lên. Nếu báo thiếu MSB3644, cài targeting pack 4.7.2. Nếu báo chưa mở được dữ liệu, kiểm tra SQL Server Express và chạy lại. SSMS chỉ là công cụ quản trị, còn SQL Server Express phải đang chạy dịch vụ `MSSQL$SQLEXPRESS`. Khi có lỗi đường dẫn, thử giải nén vào thư mục ngắn như `C:\Code\Cafe`.
 
 ### Thử các chức năng
 
