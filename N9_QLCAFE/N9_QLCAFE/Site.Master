@@ -1,4 +1,4 @@
-<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.Master.cs" Inherits="N9_QLCAFE.SiteMaster" %>
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.Master.cs" Inherits="N9_QLCAFE.SiteMaster" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head runat="server">
@@ -20,7 +20,7 @@
             <aside class="app-sidebar">
                 <a href="<%: HomeFor(AccountRole) %>" class="sidebar-brand">
                     <div class="brand-icon">
-                        <img src="Content/moc-logo.svg" alt="Mộc Café" />
+                        <img src="Content/moc-logo-v2.svg" alt="Mộc Café" />
                     </div>
                     <div class="brand-text">
                         <h5>Mộc Café</h5>
@@ -72,11 +72,20 @@
                         <i class="bi bi-chevron-down ms-auto" style="font-size:0.72rem;opacity:0.65;"></i>
                     </a>
 
+                    <a href="VanHanh.aspx?tab=bar" class="sidebar-link <%= tab == "bar" ? "active" : "" %>"><i class="bi bi-cup-straw"></i><span>Quầy pha chế</span><span id="opsBadge" class="badge rounded-pill bg-success ms-auto"></span></a>
+                    <% if (CanCollect) { %>
+                    <a href="VanHanh.aspx?tab=shift" class="sidebar-link <%= tab == "shift" ? "active" : "" %>"><i class="bi bi-wallet2"></i><span>Ca bán &amp; Sổ quỹ</span></a>
+                    <% } if (CanManageBusiness) { %>
+                    <a href="VanHanh.aspx?tab=stock" class="sidebar-link <%= tab == "stock" ? "active" : "" %>"><i class="bi bi-box-seam"></i><span>Kho &amp; Công thức</span></a>
+                    <a href="VanHanh.aspx?tab=profit" class="sidebar-link <%= tab == "profit" ? "active" : "" %>"><i class="bi bi-graph-up"></i><span>Lợi nhuận</span></a>
+                    <a href="VanHanh.aspx?tab=qr" class="sidebar-link <%= tab == "qr" ? "active" : "" %>"><i class="bi bi-qr-code"></i><span>Mã QR bàn</span></a>
+                    <% } if (CanCollect) { %>
                     <a href="KhachHang.aspx" class="sidebar-link <%= isCust ? "active" : "" %>">
                         <i class="bi <%= isCust ? "bi-people-fill" : "bi-people" %>"></i>
                         <span>Khách hàng</span>
                     </a>
 
+                    <% } %>
                     <% if (CanAccess("NhanVienTaiKhoan.aspx")) { %>
                     <a href="NhanVienTaiKhoan.aspx" class="sidebar-link <%= isStaff ? "active" : "" %>">
                         <i class="bi <%= isStaff ? "bi-person-badge-fill" : "bi-person-badge" %>"></i>
@@ -129,9 +138,9 @@
                     </div>
 
                     <div class="d-flex align-items-center gap-2">
-                        <a href="GoiMonThanhToan.aspx" class="topbar-bell" title="Đơn hàng &amp; Thông báo">
+                        <a href="VanHanh.aspx?tab=bar" class="topbar-bell" title="Đơn hàng &amp; Thông báo">
                             <i class="bi bi-bell"></i>
-                            <span class="bell-dot"></span>
+                            <span id="opsDot" class="bell-dot" hidden></span>
                         </a>
 
                         <!-- Thông tin tài khoản & Phân quyền -->
@@ -171,7 +180,7 @@
                                 <% } %>
                                 <li><hr class="dropdown-divider" /></li>
                                 <li>
-                                    <asp:LinkButton runat="server" CssClass="dropdown-item py-2 small text-danger" OnClick="SignOut" CausesValidation="false">
+                                    <asp:LinkButton runat="server" CssClass="dropdown-item py-2 small text-danger" OnClick="SignOut" OnClientClick="try { localStorage.removeItem('moc.sales.1.'+new URL('.',location.href).pathname+'.menu'); } catch(e) {}" CausesValidation="false">
                                         <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
                                     </asp:LinkButton>
                                 </li>
@@ -182,6 +191,9 @@
 
                 <!-- NỘI DUNG TỪNG TRANG -->
                 <main class="app-content">
+                    <% if (N9_QLCAFE.CafeDemo.Enabled) { %>
+                    <div class="alert alert-info small py-2">Bản thử tại máy · Dữ liệu mẫu · QR không chuyển tiền thật</div>
+                    <% } %>
                     <asp:Label ID="passwordMessage" runat="server" CssClass="alert alert-info d-block" Visible="false" role="status" />
                     <asp:ContentPlaceHolder ID="MainContent" runat="server" />
                 </main>
@@ -279,5 +291,17 @@
             }
         </script>
     </form>
+<script>
+(function(){let was=0; async function poll(){try{
+const response=await fetch('CafeOps.ashx?view=count',{cache:'no-store'});
+if(!response.ok)return;
+const data=await response.json(), count=data.count;
+document.getElementById('opsBadge').textContent=count||'';
+document.getElementById('opsDot').hidden=!count;
+if(count>was && count>0) document.querySelector('.topbar-bell').title=count+' yêu cầu đang chờ';
+was=count;
+}catch(e){}}
+poll();setInterval(poll,10000);})();
+</script>
 </body>
 </html>

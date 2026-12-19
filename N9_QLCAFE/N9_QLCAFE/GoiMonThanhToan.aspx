@@ -1,8 +1,11 @@
-<%@ Page Title="Gọi món & Đơn hàng" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="GoiMonThanhToan.aspx.cs" Inherits="N9_QLCAFE.GoiMonThanhToan" %>
+﻿<%@ Page Title="Gọi món & Đơn hàng" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="GoiMonThanhToan.aspx.cs" Inherits="N9_QLCAFE.GoiMonThanhToan" %>
 <asp:Content runat="server" ContentPlaceHolderID="HeadContent">
+    <link rel="stylesheet" href="Content/cafe-sales.css?v=1" />
     <style>
         .pos-bill { border-top: 4px solid var(--moc-green); }
         .pos-bill input[type=number] { min-width: 50px; max-width: 62px; padding-left: 0.3rem; padding-right: 0.3rem; }
+        .pos-bill #mixedCash, .pos-bill #discount { max-width: 100%; padding-inline: .65rem; }
+        .pos-info-pill strong { overflow-wrap: anywhere; }
         .pos-bill table { font-size: .82rem; }
         .pos-bill th, .pos-bill td { vertical-align: middle; padding: 0.48rem 0.38rem !important; }
         .pos-bill td input[type=text] { min-width: 68px; }
@@ -38,6 +41,8 @@
             background: #e9f6ed;
             color: var(--moc-green-dark);
         }
+        .qr-payment-box { background: #f4fbf6; border: 1px solid #cde9d5; }
+        .qr-payment-image { width: 220px; height: 220px; max-width: 100%; object-fit: contain; background: #fff; border-radius: 10px; padding: 8px; }
         @media print {
             body * { visibility: hidden; }
             #receipt, #receipt * { visibility: visible; }
@@ -61,6 +66,17 @@
             </div>
         </section>
 
+        <% if (CanCollect && !ShiftOpen) { %>
+        <div class="alert alert-warning d-flex align-items-center justify-content-between gap-2">Bạn cần mở ca trước khi nhận tiền.
+            <a class="btn btn-sm btn-primary" href="VanHanh.aspx?tab=shift">Mở ca</a></div>
+        <% } %>
+        <div id="sales" class="sale-tools" data-order="<%: orders.SelectedValue %>">
+            <a href="BanOffline.html" class="btn btn-sm btn-outline-primary">Bán khi mất mạng</a>
+            <span id="saleState" role="status"></span><span id="saleActions"></span>
+        </div>
+        <div id="salePending" class="alert alert-warning py-2 small" hidden></div>
+        <dialog id="saleDialog" class="sale-dialog" aria-labelledby="saleTitle"></dialog>
+        <script defer src="Scripts/cafe-sales.js?v=1"></script>
         <!-- BAR CHỌN BÀN & THÔNG TIN ĐƠN (MOCKUP 2) -->
         <div class="pos-info-bar">
             <div class="pos-info-pill">
@@ -94,7 +110,7 @@
             </div>
             <div style="display:none" aria-hidden="true">
                 <asp:DropDownList ID="orders" runat="server" />
-                <asp:DropDownList ID="drinks" runat="server" />
+
             </div>
         </div>
 
@@ -131,16 +147,16 @@
                         </div>
 
                         <div class="pos-menu">
-                            <asp:Repeater ID="menu" runat="server" OnItemCommand="ChooseProduct">
+                            <asp:Repeater ID="menu" runat="server">
                                 <ItemTemplate>
                                     <div class="pos-menu-item" data-search='<%#: Eval("TenDoUong") + " " + Eval("TenDanhMuc") %>' data-cat='<%#: Eval("TenDanhMuc") %>'>
-                                        <asp:LinkButton runat="server" CssClass="pos-product-pro w-100 text-decoration-none" CommandArgument='<%# Eval("MaDoUong") %>'>
+                                        <button type="button" class="pos-product-pro w-100 text-decoration-none" data-product='<%#: Eval("MaDoUong") %>' <%# (bool)Eval("ConHang") ? "" : "disabled" %>>
                                             <i class="bi bi-heart pos-fav-icon"></i>
-                                            <img src='<%# ProductImage(Eval("HinhAnh")) %>' alt="" loading="lazy" onerror="this.onerror=null;this.src='Content/moc-logo.svg'" />
+                                            <img src='<%# ProductImage(Eval("HinhAnh")) %>' alt="" loading="lazy" onerror="this.onerror=null;this.src='Content/moc-logo-v2.svg'" />
                                             <strong class="small text-dark text-truncate w-100 mt-1"><%#: Eval("TenDoUong") %></strong>
                                             <span class="text-primary fw-bold small"><%#: string.Format("{0:N0} đ",Eval("GiaBanHienTai")) %></span>
-                                            <span class="pos-add-btn w-100">+ Thêm</span>
-                                        </asp:LinkButton>
+                                            <span class="pos-add-btn w-100"><%# (bool)Eval("ConHang") ? "+ Thêm" : "Hết nguyên liệu" %></span>
+                                        </button>
                                     </div>
                                 </ItemTemplate>
                             </asp:Repeater>
@@ -166,7 +182,7 @@
                         </div>
 
                         <div class="table-responsive flex-grow-1">
-                            <asp:GridView ID="lines" runat="server" AutoGenerateColumns="false" DataKeyNames="MaDoUong,SoLuong,GhiChuMon" CssClass="table align-middle mb-2"
+                            <asp:GridView ID="lines" runat="server" AutoGenerateColumns="false" DataKeyNames="DongId,SoLuong,GhiChuMon" CssClass="table align-middle mb-2"
                                 EmptyDataText="Chạm vào món bên trái để thêm vào đơn." OnRowCommand="ChangeLine">
                                 <Columns>
                                     <asp:BoundField DataField="TenDoUong" HeaderText="Món" ItemStyle-CssClass="fw-semibold text-dark" />
@@ -189,6 +205,8 @@
                             </asp:GridView>
                         </div>
 
+                        <input class="form-control form-control-sm mt-2" name="removeReason" maxlength="250" placeholder="Lý do khi hủy hoặc giảm món" aria-label="Lý do hủy hoặc giảm món" />
+                        <% if (CanCollect) { %>
                         <div class="row g-2 border-top pt-2 mt-1">
                             <div class="col-sm-6">
                                 <label for="memberPhone" class="form-label small fw-semibold mb-1">SĐT thành viên (ưu đãi)</label>
@@ -205,10 +223,18 @@
                                 <select id="method" name="method" class="form-select form-select-sm">
                                     <option value="TienMat">Tiền mặt</option>
                                     <option value="ChuyenKhoan" <%: Request.Form["method"] == "ChuyenKhoan" ? "selected" : "" %>>Chuyển khoản (QR)</option>
+                                    <option value="KetHop" <%: Request.Form["method"] == "KetHop" ? "selected" : "" %>>Tiền mặt + QR</option>
                                 </select>
+                                <div id="mixedPanel" class="mt-2" hidden>
+                                    <label class="form-label small fw-semibold" for="mixedCash">Tiền mặt đã nhận (đ)</label>
+                                    <input id="mixedCash" name="mixedCash" type="number" min="1" step="1" class="form-control form-control-sm" value="<%: Request.Form["mixedCash"] %>" />
+                                    <label class="small mt-2"><input type="checkbox" name="cashTaken" value="yes" /> Tôi đã nhận phần tiền mặt này</label>
+                                    <p class="small text-muted mb-0">QR chỉ thu phần còn lại sau ưu đãi. Nếu hủy, trả lại tiền mặt trước.</p>
+                                </div>
                             </div>
                         </div>
 
+                        <% } %>
                         <!-- Tổng thanh toán highlight xanh lá nhạt như mockup 2 -->
                         <div class="rounded-3 px-3 py-2 my-2 d-flex justify-content-between align-items-center" style="background:#dff0e6;">
                             <span class="fw-bold text-dark">Tổng thanh toán</span>
@@ -220,7 +246,7 @@
                                 <a href="GoiMonThanhToan.aspx" class="btn btn-outline-secondary btn-sm w-100 py-2 fw-semibold"><i class="bi bi-bookmark me-1"></i>Lưu tạm</a>
                             </div>
                             <div class="col-4">
-                                <a href="#invoiceHistory" class="btn btn-sm w-100 py-2 fw-semibold" style="background:#e6f0fc;color:#1d4ed8;border:1px solid #c5dcf9;"><i class="bi bi-bell me-1"></i>Lịch sử</a>
+                                <a href="VanHanh.aspx?tab=bar" class="btn btn-sm w-100 py-2 fw-semibold" style="background:#e6f0fc;color:#1d4ed8;border:1px solid #c5dcf9;"><i class="bi bi-bell me-1"></i>Pha chế</a>
                             </div>
                             <div class="col-4">
                                 <asp:Button ID="checkout" runat="server" CssClass="btn btn-primary btn-sm w-100 py-2 fw-bold" Text="Thanh toán" OnClick="PreviewPayment" />
@@ -232,6 +258,7 @@
         </asp:Panel>
 
         <!-- LỊCH SỬ HÓA ĐƠN / ĐƠN HÀNG GẦN ĐÂY -->
+        <% if (CanCollect) { %>
         <section id="invoiceHistory" class="moc-card p-3 mt-3">
             <div class="moc-card-header flex-wrap">
                 <h2 class="moc-card-title"><i class="bi bi-clock-history me-2 text-primary"></i>Hóa đơn &amp; Đơn hàng gần đây</h2>
@@ -261,6 +288,7 @@
             </div>
         </section>
 
+        <% } %>
         <!-- MODAL XÁC NHẬN THANH TOÁN (MOCKUP 6) -->
         <div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentHeading" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
@@ -293,7 +321,7 @@
         <section id="receipt" class="moc-card p-4 mx-auto" style="max-width: 680px;">
             <div class="d-flex align-items-center gap-3 mb-3 border-bottom pb-3">
                 <div class="rounded-3 p-1" style="background:#2d6a4f;width:42px;height:42px;">
-                    <img src="Content/moc-logo.svg" width="34" height="34" alt="Mộc Café" />
+                    <img src="Content/moc-logo-v2.svg" width="34" height="34" alt="Mộc Café" />
                 </div>
                 <div>
                     <h1 class="h4 fw-bold mb-0">Hóa đơn Mộc Café</h1>
@@ -311,12 +339,80 @@
             <asp:Label ID="invoiceTotal" runat="server" CssClass="fw-bold fs-5 d-block mb-3 text-primary" />
             <div class="print-hide d-flex gap-2">
                 <button type="button" class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer me-1"></i>In hóa đơn</button>
+                <% if (!string.IsNullOrEmpty(ParentOrder)) { %>
+                <a href="GoiMonThanhToan.aspx?don=<%: Server.UrlEncode(ParentOrder) %>" class="btn btn-outline-primary">Về đơn gốc</a>
+                <% } %>
                 <a href="GoiMonThanhToan.aspx" class="btn btn-outline-primary">Về màn hình bán hàng</a>
             </div>
         </section>
     </asp:Panel>
 
+    <% if (N9_QLCAFE.CafeDemo.Enabled) { %><script src="Scripts/qrcode.js"></script><% } %>
     <script>
+        function watchQrPayment() {
+            const modal = document.getElementById('paymentModal');
+            const status = document.getElementById('qrStatus');
+            if (!status) return;
+            const url = 'SePayStatus.ashx?' + new URLSearchParams({
+                don: status.dataset.order, code: status.dataset.code
+            });
+            const simulate = document.getElementById('simulateQr');
+            if (simulate) {
+                const qr = qrcode(0, 'M');
+                qr.addData('MOC CAFE DEMO - ' + status.dataset.code + ' - ' + document.getElementById('paymentAmount').dataset.amount);
+                qr.make();
+                document.getElementById('demoQr').innerHTML = qr.createSvgTag({scalable:true, margin:3});
+                simulate.onclick = async () => {
+                    simulate.disabled = true;
+                    try {
+                        const info = await (await fetch('CafeOps.ashx?view=sales',{cache:'no-store'})).json();
+                        const response = await fetch('CafeOps.ashx', {method:'POST',headers:{'X-Cafe':'1'},
+                            body:new URLSearchParams({action:'demoQR',code:status.dataset.code,csrf:info.csrf})});
+                        const result = await response.json();
+                        if(!response.ok || !result.ok) throw Error(result.error || 'Không thể mô phỏng.');
+                        simulate.textContent = 'Đã mô phỏng thành công';
+                    } catch(e) {simulate.disabled=false;simulate.textContent=e.message;}
+                };
+            }
+            const controller = new AbortController();
+            let timer;
+            modal.addEventListener('hide.bs.modal', () => {
+                clearTimeout(timer);
+                controller.abort();
+            }, { once: true });
+            function stop(message, success) {
+                modal.querySelector('.qr-payment-image').hidden = true;
+                status.className = 'mt-2 fw-semibold ' + (success ? 'text-success' : 'text-danger');
+                status.textContent = message;
+            }
+            async function check() {
+                try {
+                    const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
+                    if (controller.signal.aborted) return;
+                    if (response.status === 401 || response.status === 403)
+                        return stop('Phiên đăng nhập đã hết. Đăng nhập lại để kiểm tra hóa đơn.');
+                    if (!response.ok) throw new Error();
+                    const data = await response.json();
+                    if (controller.signal.aborted) return;
+                    if (data.paid && data.invoice) {
+                        stop('Đã nhận đủ tiền. Đang mở hóa đơn…', true);
+                        timer = setTimeout(() => location.replace('GoiMonThanhToan.aspx?hoaDon=' +
+                            encodeURIComponent(data.invoice)), 1000);
+                        return;
+                    }
+                    if (data.status === 'HetHan')
+                        return stop('QR đã hết hạn. Kiểm tra tiền vào trong Ca bán và trả lại tiền mặt nếu hủy thanh toán kết hợp.');
+                    if (data.status !== 'ChoThanhToan')
+                        return stop('Đơn hoặc mã QR đã thay đổi. Vui lòng kiểm tra lại đơn.');
+                    status.textContent = simulate ? 'Chọn mô phỏng để kiểm tra luồng xác nhận tự động.' : 'Đang chờ tiền vào · Hóa đơn sẽ tự mở khi nhận đủ tiền.';
+                } catch (e) {
+                    if (controller.signal.aborted) return;
+                    status.textContent = 'Chưa kiểm tra được giao dịch. Đang kết nối lại…';
+                }
+                timer = setTimeout(check, 3000);
+            }
+            check();
+        }
         var currentCat = '';
         function normalizeVi(text) {
             return (text || '').toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');

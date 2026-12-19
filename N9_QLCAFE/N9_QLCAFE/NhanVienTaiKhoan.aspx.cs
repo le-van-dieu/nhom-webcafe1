@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
@@ -89,7 +89,7 @@ namespace N9_QLCAFE
                 string query = "SELECT TOP 1 MaNhanVien FROM nhanvien WHERE MaNhanVien LIKE 'NV%' ORDER BY MaNhanVien DESC";
                 using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
-                    conn.Open();
+                    conn.Open(); CafeData.SetActor(conn);
                     object result = cmd.ExecuteScalar();
                     if (result != null && result != DBNull.Value)
                     {
@@ -134,7 +134,7 @@ namespace N9_QLCAFE
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
                         cmd.Parameters.AddWithValue("@MaNhanVien", maNV);
-                        conn.Open();
+                        conn.Open(); CafeData.SetActor(conn);
                         using (SqlDataReader reader = cmd.ExecuteReader())
                         {
                             if (reader.Read())
@@ -172,14 +172,17 @@ namespace N9_QLCAFE
             if (e.CommandName == "DeleteNhanVien")
             {
                 string maNV = e.CommandArgument.ToString();
+                if (maNV == Convert.ToString(Session["MaNhanVien"])) {
+                    accountMessage.Visible=true; accountMessage.Text="Không thể xóa nhân viên đang đăng nhập."; return;
+                }
 
                 using (SqlConnection conn = new SqlConnection(connString))
                 {
-                    conn.Open();
+                    conn.Open(); CafeData.SetActor(conn);
                     string checkSql = @"SELECT 
                         (SELECT COUNT(*) FROM donhang WHERE MaNhanVienTao = @MaNV) +
                         (SELECT COUNT(*) FROM datban WHERE MaNhanVienTiepNhan = @MaNV) +
-                        (SELECT COUNT(*) FROM hoadon WHERE MaNhanVienThuNgan = @MaNV)";
+                        (SELECT COUNT(*) FROM hoadon WHERE MaNhanVienThuNgan = @MaNV) + (SELECT COUNT(*) FROM CaBan WHERE NV=@MaNV)";
 
                     int transactionCount = 0;
                     using (SqlCommand checkCmd = new SqlCommand(checkSql, conn))
@@ -245,11 +248,14 @@ namespace N9_QLCAFE
             int maChucVu = int.Parse(ddlChucVuModal.SelectedValue);
             DateTime ngayVaoLam = string.IsNullOrEmpty(txtNgayVaoLam.Text) ? DateTime.Now : DateTime.Parse(txtNgayVaoLam.Text);
             string trangThai = ddlTrangThaiLamViec.SelectedValue;
+            if (EditingMaNV==Convert.ToString(Session["MaNhanVien"]) && trangThai!="DangLamViec") {
+                accountMessage.Visible=true; accountMessage.Text="Không thể ngừng tài khoản đang đăng nhập."; return;
+            }
             string diaChi = txtDiaChi.Text.Trim();
 
             using (SqlConnection conn = new SqlConnection(connString))
             {
-                conn.Open();
+                conn.Open(); CafeData.SetActor(conn);
                 if (string.IsNullOrEmpty(EditingMaNV))
                 {
                     string query = @"INSERT INTO nhanvien (MaNhanVien, HoTen, NgaySinh, GioiTinh, SoDienThoai, DiaChi, Email, NgayVaoLam, TrangThaiLamViec, MaChucVu) 
@@ -362,7 +368,7 @@ namespace N9_QLCAFE
             byte locked = byte.Parse(ddlTrangThaiKhoa.SelectedValue);
             bool newPassword = password.Length > 0 || existing == null;
             accountMessage.Visible = true;
-            if (name.Length == 0 || name.Length > 50 || (newPassword && (password.Length < 8 || password.Length > 256))
+            if (name.Length == 0 || name.Length > 50 || (newPassword && (password.Length < 12 || password.Length > 256))
                 || (name.Equals(User.Identity.Name,StringComparison.OrdinalIgnoreCase) && (locked != 0 || role != "Admin")))
             {
                 accountMessage.Text = "Kiểm tra tên đăng nhập và mật khẩu. Tài khoản đang dùng phải giữ quyền Admin và ở trạng thái mở.";
@@ -373,12 +379,11 @@ namespace N9_QLCAFE
             try
             {
                 int changed = CafeData.Execute(existing == null
-                    ? @"INSERT taikhoan (TenDangNhap,MatKhauHash,MatKhau,VaiTro,TrangThaiKhoa,NgayTao,MaNhanVien)
-                        VALUES (@name,@hash,@plain,@role,@locked,GETDATE(),@employee)"
-                    : @"UPDATE taikhoan SET MatKhauHash=COALESCE(@hash,MatKhauHash),MatKhau=COALESCE(@plain,MatKhau),VaiTro=@role,TrangThaiKhoa=@locked,MaNhanVien=@employee
+                    ? @"INSERT taikhoan (TenDangNhap,MatKhauHash,DoiMatKhau,VaiTro,TrangThaiKhoa,NgayTao,MaNhanVien)
+                        VALUES (@name,@hash,1,@role,@locked,GETDATE(),@employee)"
+                    : @"UPDATE taikhoan SET MatKhauHash=COALESCE(@hash,MatKhauHash),DoiMatKhau=CASE WHEN @hash IS NULL THEN DoiMatKhau ELSE 1 END,VaiTro=@role,TrangThaiKhoa=@locked,MaNhanVien=@employee
                         WHERE TenDangNhap=@name",
                     CafeData.Arg("@name",name), new SqlParameter("@hash",SqlDbType.VarChar,255) { Value=(object)hash ?? DBNull.Value },
-                    new SqlParameter("@plain",SqlDbType.NVarChar,256) { Value=newPassword ? (object)password : DBNull.Value },
                     CafeData.Arg("@role",role), CafeData.Arg("@locked",locked), CafeData.Arg("@employee",ddlNhanVienTaiKhoan.SelectedValue));
                 accountMessage.Text = changed == 1 ? "Đã lưu tài khoản." : "Tài khoản đã thay đổi. Vui lòng tải lại.";
                 ViewState.Remove("EditAccount");
@@ -408,7 +413,7 @@ namespace N9_QLCAFE
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
                         cmd.Parameters.AddWithValue("@TenDangNhap", tenDangNhap);
-                        conn.Open();
+                        conn.Open(); CafeData.SetActor(conn);
                         cmd.ExecuteNonQuery();
                     }
                 }
@@ -443,7 +448,7 @@ namespace N9_QLCAFE
             {
                 using (SqlConnection conn = new SqlConnection(connString))
                 {
-                    conn.Open();
+                    conn.Open(); CafeData.SetActor(conn);
                     if (EditingMaCV == 0)
                     {
                         string query = "INSERT INTO chucvu (TenChucVu, MoTa) VALUES (@TenChucVu, @MoTa)";
@@ -488,7 +493,7 @@ namespace N9_QLCAFE
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
                         cmd.Parameters.AddWithValue("@MaChucVu", maCV);
-                        conn.Open();
+                        conn.Open(); CafeData.SetActor(conn);
                         object result = cmd.ExecuteScalar();
                         if (result != null)
                         {
@@ -509,7 +514,7 @@ namespace N9_QLCAFE
         {
             using (SqlConnection conn = new SqlConnection(connString))
             {
-                conn.Open();
+                conn.Open(); CafeData.SetActor(conn);
                 using (SqlCommand cmd = new SqlCommand("SELECT MaChucVu, TenChucVu FROM chucvu", conn))
                 {
                     SqlDataAdapter da = new SqlDataAdapter(cmd);

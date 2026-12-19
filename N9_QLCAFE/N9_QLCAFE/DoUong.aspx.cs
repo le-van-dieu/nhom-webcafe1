@@ -1,4 +1,4 @@
-
+﻿
 using System;
 using System.Configuration;
 using System.Data;
@@ -44,7 +44,7 @@ namespace N9_QLCAFE
 
                 using (SqlCommand cmd = new SqlCommand(sql, conn))
                 {
-                    conn.Open();
+                    conn.Open(); CafeData.SetActor(conn);
 
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
@@ -143,7 +143,7 @@ namespace N9_QLCAFE
             {
                 using (SqlConnection conn = new SqlConnection(ChuoiKetNoi))
                 {
-                    conn.Open();
+                    conn.Open(); CafeData.SetActor(conn);
 
                     if (dangSua)
                     {
@@ -264,7 +264,7 @@ namespace N9_QLCAFE
             {
                 XoaFileVuaTai(tenFileMoi);
 
-                ThongBaoVaMoModal("Không thể lưu đồ uống: " + ex.Message, "modalThemDoUong");
+                ThongBaoVaMoModal("Không thể lưu đồ uống: " + CafeLog.Error(ex), "modalThemDoUong");
             }
         }
 
@@ -315,6 +315,8 @@ namespace N9_QLCAFE
             if (Array.IndexOf(dinhDangChoPhep, duoiFile) < 0)
                 throw new Exception("Chỉ cho phép ảnh JPG, JPEG, PNG, GIF hoặc WEBP!");
 
+            if (!CafeLog.IsImage(fuHinhAnh.PostedFile.InputStream,duoiFile))
+                throw new InvalidDataException("Nội dung ảnh không hợp lệ.");
             string tenGoc = Path.GetFileNameWithoutExtension(tenFileGoc);
 
             foreach (char kyTu in Path.GetInvalidFileNameChars())
@@ -408,7 +410,7 @@ namespace N9_QLCAFE
                     {
                         cmd.Parameters.Add("@MaDoUong", SqlDbType.VarChar, 20).Value = maDoUong;
 
-                        conn.Open();
+                        conn.Open(); CafeData.SetActor(conn);
 
                         using (SqlDataReader reader = cmd.ExecuteReader())
                         {
@@ -453,7 +455,7 @@ namespace N9_QLCAFE
             }
             catch (Exception ex)
             {
-                ThongBao("Lỗi khi tải đồ uống: " + ex.Message);
+                ThongBao("Lỗi khi tải đồ uống: " + CafeLog.Error(ex));
             }
         }
 
@@ -474,7 +476,7 @@ namespace N9_QLCAFE
             }
             catch (SqlException ex)
             {
-                ThongBao("Không thể xử lý đồ uống: " + ex.Message);
+                ThongBao("Không thể xử lý đồ uống: " + CafeLog.Error(ex));
             }
         }
 
@@ -505,7 +507,7 @@ namespace N9_QLCAFE
                     {
                         cmd.Parameters.Add("@MaDanhMuc", SqlDbType.Int).Value = maDanhMuc;
 
-                        conn.Open();
+                        conn.Open(); CafeData.SetActor(conn);
 
                         object ketQua = cmd.ExecuteScalar();
 
@@ -525,7 +527,7 @@ namespace N9_QLCAFE
             }
             catch (Exception ex)
             {
-                ThongBao("Lỗi khi tải danh mục: " + ex.Message);
+                ThongBao("Lỗi khi tải danh mục: " + CafeLog.Error(ex));
             }
         }
 
@@ -550,7 +552,7 @@ namespace N9_QLCAFE
             {
                 using (SqlConnection conn = new SqlConnection(ChuoiKetNoi))
                 {
-                    conn.Open();
+                    conn.Open(); CafeData.SetActor(conn);
 
                     string maDanhMuc = hfMaDanhMuc.Value;
 
@@ -610,7 +612,7 @@ namespace N9_QLCAFE
             }
             catch (Exception ex)
             {
-                ThongBaoVaMoModal("Không thể lưu danh mục: " + ex.Message, "modalDanhMuc");
+                ThongBaoVaMoModal("Không thể lưu danh mục: " + CafeLog.Error(ex), "modalDanhMuc");
             }
         }
 
@@ -620,7 +622,7 @@ namespace N9_QLCAFE
             {
                 using (SqlConnection conn = new SqlConnection(ChuoiKetNoi))
                 {
-                    conn.Open();
+                    conn.Open(); CafeData.SetActor(conn);
 
                     using (SqlTransaction tran = conn.BeginTransaction(IsolationLevel.Serializable))
                     {
@@ -674,7 +676,7 @@ namespace N9_QLCAFE
             }
             catch (Exception ex)
             {
-                ThongBaoVaMoModal("Không thể xóa danh mục: " + ex.Message, "modalDanhMuc");
+                ThongBaoVaMoModal("Không thể xóa danh mục: " + CafeLog.Error(ex), "modalDanhMuc");
             }
         }
 

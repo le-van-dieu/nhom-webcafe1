@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Data;
 using System.Globalization;
 using System.Linq;
@@ -79,8 +79,8 @@ namespace N9_QLCAFE
             ReportCaption = string.Format("{0:dd/MM/yyyy} – {1:dd/MM/yyyy}", start, end.AddDays(-1));
             string group = Period == "year" ? "DATEFROMPARTS(YEAR(NgayGioThanhToan),MONTH(NgayGioThanhToan),1)" : "CONVERT(date,NgayGioThanhToan)";
             Report = Query(@"SELECT " + group + @" AS Ngay,SUM(TienPhaiTra) AS DoanhThu,COUNT_BIG(*) AS SoDon,
-                SUM(CASE WHEN PhuongThucThanhToan='TienMat' THEN TienPhaiTra ELSE 0 END) AS TienMat,
-                SUM(CASE WHEN PhuongThucThanhToan='ChuyenKhoan' THEN TienPhaiTra ELSE 0 END) AS ChuyenKhoan
+                SUM(CASE WHEN PhuongThucThanhToan='TienMat' THEN TienPhaiTra ELSE TienMatGop END) AS TienMat,
+                SUM(CASE WHEN PhuongThucThanhToan<>'TienMat' THEN TienPhaiTra-TienMatGop ELSE 0 END) AS ChuyenKhoan
                 FROM hoadon WHERE NgayGioThanhToan>=@start AND NgayGioThanhToan<@end GROUP BY " + group + " ORDER BY Ngay",
                 Arg("@start", start), Arg("@end", end));
             var drinks = Query(@"SELECT d.MaDoUong,d.TenDoUong,SUM(CONVERT(bigint,c.SoLuong)) AS SoLuong
@@ -121,7 +121,7 @@ namespace N9_QLCAFE
             var orderStatus = Query(@"SELECT
                 SUM(CASE WHEN TrangThaiDon = 'DaThanhToan' THEN 1 ELSE 0 END) AS HoanThanh,
                 SUM(CASE WHEN TrangThaiDon = 'DangPhucVu' THEN 1 ELSE 0 END) AS DangPhucVu,
-                SUM(CASE WHEN TrangThaiDon = 'Huy' THEN 1 ELSE 0 END) AS Huy,
+                SUM(CASE WHEN TrangThaiDon = 'DaHuy' THEN 1 ELSE 0 END) AS Huy,
                 COUNT_BIG(*) AS Tong
                 FROM donhang");
             if (orderStatus.Rows.Count > 0)
@@ -160,11 +160,11 @@ namespace N9_QLCAFE
                 else ReservedTableCount++;
             }
 
-            RecentOrders = Query(@"SELECT TOP 5 d.MaDonHang, ISNULL(b.TenBan, N'Mang về') AS TenBan,
+            RecentOrders = Query(@"SELECT TOP 5 d.MaDonHang, ISNULL(b.TenBan, N'Mang về')+IIF(d.DonGoc IS NULL,N'',N' · Phần riêng') AS TenBan,
                 d.ThoiGianTao, d.TrangThaiDon,
                 ISNULL(h.TienPhaiTra, ISNULL((SELECT SUM(ThanhTien) FROM chitietdonhang c WHERE c.MaDonHang = d.MaDonHang), 0)) AS TongTien
                 FROM donhang d
-                LEFT JOIN banan b ON b.MaBan = d.MaBan
+                LEFT JOIN donhang g ON g.MaDonHang=d.DonGoc LEFT JOIN banan b ON b.MaBan = COALESCE(d.MaBan,g.MaBan)
                 LEFT JOIN hoadon h ON h.MaDonHang = d.MaDonHang
                 ORDER BY d.ThoiGianTao DESC");
         }
@@ -188,7 +188,7 @@ namespace N9_QLCAFE
             var summary = new[]
             {
                 new object[] { "Kỳ báo cáo", ReportCaption },
-                new object[] { "Doanh thu", Revenue, "Đơn đã thanh toán", OrderCount, "Ly đã bán", DrinkCount },
+                new object[] { "Doanh thu trước hoàn", Revenue, "Đơn đã thanh toán", OrderCount, "Ly đã bán", DrinkCount },
                 new object[] { "Kỳ", "Doanh thu", "Đơn", "Tiền mặt", "Chuyển khoản" }
             }.Concat(Report.AsEnumerable().Select(item => new object[] { item.Field<DateTime>("Ngay").ToString("yyyy-MM-dd"),
                 item["DoanhThu"], item["SoDon"], item["TienMat"], item["ChuyenKhoan"] }));

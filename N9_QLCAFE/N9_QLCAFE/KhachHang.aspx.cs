@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
@@ -78,7 +78,7 @@ namespace N9_QLCAFE
         {
             using (SqlConnection conn = new SqlConnection(connString))
             {
-                conn.Open();
+                conn.Open(); CafeData.SetActor(conn);
                 // 1. Tổng khách hàng
                 using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM khachhang", conn))
                 {
@@ -138,7 +138,7 @@ namespace N9_QLCAFE
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
                         cmd.Parameters.AddWithValue("@MaKH", maKH);
-                        conn.Open();
+                        conn.Open(); CafeData.SetActor(conn);
                         using (SqlDataReader reader = cmd.ExecuteReader())
                         {
                             if (reader.Read())
@@ -173,7 +173,7 @@ namespace N9_QLCAFE
 
             using (SqlConnection conn = new SqlConnection(connString))
             {
-                conn.Open();
+                conn.Open(); CafeData.SetActor(conn);
                 if (EditingMaKH == 0)
                 {
                     // Thêm mới (Kiểm tra cột GhiChu có tồn tại hay không, nếu bảng chưa có cột GhiChu có thể lược bỏ)
@@ -218,7 +218,7 @@ namespace N9_QLCAFE
 
                 using (SqlConnection conn = new SqlConnection(connString))
                 {
-                    conn.Open();
+                    conn.Open(); CafeData.SetActor(conn);
                     // Kiểm tra xem khách hàng có lịch sử đặt bàn không
                     string checkQuery = "SELECT COUNT(*) FROM datban WHERE MaKhachHang = @MaKH";
                     int bookingCount = 0;

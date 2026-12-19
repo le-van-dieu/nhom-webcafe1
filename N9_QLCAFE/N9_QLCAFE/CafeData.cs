@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
@@ -13,7 +13,21 @@ namespace N9_QLCAFE
         {
             var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["quanlyquancafeConnectionString"].ConnectionString);
             connection.Open();
-            return connection;
+            try { SetActor(connection); return connection; }
+            catch { connection.Dispose(); throw; }
+        }
+
+        internal static void SetActor(SqlConnection connection)
+        {
+            var context = System.Web.HttpContext.Current;
+            string actor = context == null ? null : context.User?.Identity?.Name;
+            if (context != null && context.Request.AppRelativeCurrentExecutionFilePath.EndsWith("SePayWebhook.ashx", StringComparison.OrdinalIgnoreCase))
+                actor = "SePay";
+            using (var command = new SqlCommand("EXEC sys.sp_set_session_context @key=N'actor', @value=@name;", connection))
+            {
+                command.Parameters.Add(Arg("@name", string.IsNullOrEmpty(actor) ? "Khách" : actor));
+                command.ExecuteNonQuery();
+            }
         }
 
         internal static SqlParameter Arg(string name, object value)
@@ -46,8 +60,8 @@ namespace N9_QLCAFE
 
         internal static string HashPassword(string password)
         {
-            using (var key = new Rfc2898DeriveBytes(password, 16, 210000, HashAlgorithmName.SHA256))
-                return "pbkdf2$" + Convert.ToBase64String(key.Salt) + "$" + Convert.ToBase64String(key.GetBytes(32));
+            using (var key = new Rfc2898DeriveBytes(password, 16, 600000, HashAlgorithmName.SHA256))
+                return "pbkdf2v2$" + Convert.ToBase64String(key.Salt) + "$" + Convert.ToBase64String(key.GetBytes(32));
         }
 
         internal static string OpenTableOrder(int table, string employee)
@@ -84,11 +98,11 @@ namespace N9_QLCAFE
                 return false;
 
             var parts = stored.Split('$');
-            if (parts.Length == 3 && parts[0] == "pbkdf2")
+            if (parts.Length == 3 && (parts[0] == "pbkdf2" || parts[0] == "pbkdf2v2"))
             {
                 try
                 {
-                    using (var key = new Rfc2898DeriveBytes(password, Convert.FromBase64String(parts[1]), 210000, HashAlgorithmName.SHA256))
+                    using (var key = new Rfc2898DeriveBytes(password, Convert.FromBase64String(parts[1]), parts[0] == "pbkdf2v2" ? 600000 : 210000, HashAlgorithmName.SHA256))
                         return Equal(key.GetBytes(32), Convert.FromBase64String(parts[2]));
                 }
                 catch (FormatException)

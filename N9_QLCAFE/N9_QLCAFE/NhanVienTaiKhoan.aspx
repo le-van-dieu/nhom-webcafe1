@@ -1,4 +1,4 @@
-<%@ Page Title="Nhân viên & Tài khoản Phân quyền" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="NhanVienTaiKhoan.aspx.cs" Inherits="N9_QLCAFE.NhanVienTaiKhoan" %>
+﻿<%@ Page Title="Nhân viên & Tài khoản Phân quyền" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="NhanVienTaiKhoan.aspx.cs" Inherits="N9_QLCAFE.NhanVienTaiKhoan" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="HeadContent" runat="server">
 </asp:Content>
@@ -335,7 +335,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-semibold">Mật khẩu khởi tạo / Đặt lại</label>
-                        <asp:TextBox ID="txtMatKhau" runat="server" TextMode="Password" CssClass="form-control" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự" />
+                        <asp:TextBox ID="txtMatKhau" runat="server" TextMode="Password" CssClass="form-control" autocomplete="new-password" placeholder="Tối thiểu 12 ký tự" />
                     </div>
                     <div class="row g-2">
                         <div class="col-6">

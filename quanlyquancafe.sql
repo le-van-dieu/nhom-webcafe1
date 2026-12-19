@@ -67,7 +67,6 @@ GO
 CREATE TABLE [dbo].[taikhoan](
 [TenDangNhap] [varchar](50) NOT NULL,
 [MatKhauHash] [varchar](255) NOT NULL,
-[MatKhau] [nvarchar](256) NULL,
 [VaiTro] [varchar](20) NOT NULL,
 [TrangThaiKhoa] [tinyint] NOT NULL,
 [NgayTao] [datetime] NOT NULL,
@@ -275,6 +274,9 @@ CREATE TABLE [dbo].[hoadon](
 [PhuongThucThanhToan] [varchar](30) NOT NULL,
 [MaDonHang] [varchar](30) NOT NULL,
 [MaNhanVienThuNgan] [varchar](20) NOT NULL,
+[MaThamChieuThanhToan] [varchar](40) NULL,
+[NganHangThanhToan] [varchar](40) NULL,
+[TaiKhoanNhanThanhToan] [varchar](40) NULL,
 PRIMARY KEY CLUSTERED
 (
 [MaHoaDon] ASC
@@ -318,6 +320,37 @@ GO
 ALTER TABLE [dbo].[taikhoan] ADD DEFAULT ((0)) FOR [TrangThaiKhoa]
 GO
 ALTER TABLE [dbo].[taikhoan] ADD DEFAULT (getdate()) FOR [NgayTao]
+GO
+
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET ARITHABORT ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET NUMERIC_ROUNDABORT OFF;
+GO
+IF OBJECT_ID('dbo.thanhtoanqr', 'U') IS NULL
+BEGIN
+CREATE TABLE [dbo].[thanhtoanqr](
+[MaDonHang] [varchar](30) NOT NULL,
+[MaThamChieuThanhToan] [varchar](40) NOT NULL,
+[TongTienMon] [decimal](18, 2) NOT NULL,
+[GiamGia] [decimal](18, 2) NOT NULL,
+[TienPhaiTra] [decimal](18, 2) NOT NULL,
+[SoDienThoai] [varchar](15) NULL,
+[MaNhanVien] [varchar](20) NOT NULL,
+[MaBan] [int] NULL,
+[NganHang] [varchar](40) NOT NULL,
+[TaiKhoanNhan] [varchar](40) NOT NULL,
+[TrangThai] [varchar](20) NOT NULL,
+[NgayTao] [datetime] NOT NULL,
+[HanThanhToan] [datetime] NOT NULL,
+[MaGiaoDich] [varchar](100) NULL,
+[NgayThanhToan] [datetime] NULL,
+PRIMARY KEY CLUSTERED ([MaDonHang] ASC),
+UNIQUE NONCLUSTERED ([MaThamChieuThanhToan] ASC)
+) ON [PRIMARY];
+CREATE UNIQUE INDEX [UX_ThanhToanQr_MaGiaoDich] ON [dbo].[thanhtoanqr]([MaGiaoDich]) WHERE [MaGiaoDich] IS NOT NULL;
+END
 GO
 
 -- Thiết lập khóa ngoại (FOREIGN KEY constraints)
@@ -413,9 +446,9 @@ GO
 
 -- 3. NẠP DỮ LIỆU BẢNG taikhoan
 INSERT INTO [dbo].[taikhoan] ([TenDangNhap], [MatKhauHash], [VaiTro], [TrangThaiKhoa], [NgayTao], [MaNhanVien]) VALUES
-('admin', '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918', 'Admin', 0, GETDATE(), 'NV001'),
-('thungan01', 'e6c53572f4e3c92e7d7045b88251e39a51d95dc51e9e802a4339e38e6e58f001', 'ThuNgan', 0, GETDATE(), 'NV002'),
-('phache01', 'e6c53572f4e3c92e7d7045b88251e39a51d95dc51e9e802a4339e38e6e58f001', 'NhanVien', 0, GETDATE(), 'NV003');
+('admin', 'pbkdf2v2$i3bPthVsyT50T0t3i3QFnQ==$laNaEQn+2yFGDJI1xxQb46xH1IIY5eUS3n8aiD7RIoQ=', 'Admin', 0, GETDATE(), 'NV001'),
+('thungan01', 'pbkdf2v2$yHKtOeDBw0Bnz/dA6f4RyA==$546pYmjViwEpurbWMVlcUmD04PQw8cAB7c7FLVUFjy0=', 'ThuNgan', 0, GETDATE(), 'NV002'),
+('phache01', 'pbkdf2v2$xysVEjo4O+zmAAp6mltKaA==$VH3oSV4YwIiZCmVwbqDXkzJ+WES37Ca3gFcqp2kXsZM=', 'NhanVien', 0, GETDATE(), 'NV003');
 GO
 
 -- 4. NẠP DỮ LIỆU BẢNG khuvuc
@@ -486,10 +519,4 @@ INSERT INTO [dbo].[chitietdonhang] ([MaDonHang], [MaDoUong], [SoLuong], [DonGiaT
 ('DH2026051101', 'TS01', 1, 35000.00, N'Nhiều trân châu', 35000.00);
 GO
 
--- Mật khẩu mẫu để nhóm kiểm thử.
-UPDATE dbo.taikhoan SET MatKhau=N'admin' WHERE TenDangNhap='admin';
-UPDATE dbo.taikhoan
-SET MatKhau=N'Test@12345',
-    MatKhauHash=LOWER(CONVERT(varchar(64),HASHBYTES('SHA2_256','Test@12345'),2))
-WHERE TenDangNhap IN ('phache01','thungan01');
-GO
+-- Run tools/Upgrade-Cafe.ps1 before the first login. Sample accounts must reset their passwords.

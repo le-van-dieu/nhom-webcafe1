@@ -1,4 +1,6 @@
-# N9_QLCAFE - HỆ THỐNG QUẢN LÝ CỬA HÀNG CAFÉ (NHÓM 9)
+﻿# N9_QLCAFE - HỆ THỐNG QUẢN LÝ CỬA HÀNG CAFÉ (NHÓM 9)
+
+> **Chạy thử ngay** — Giải nén → mở **N9_QLCAFE.sln** → **Debug / IIS Express** → **F5** → đăng nhập `admin` / `admin`. Cần SQL Server Express LocalDB. [Xem hướng dẫn và tài khoản](#3-chạy-thử-bằng-visual-studio).
 
 > **Dự án môn học:** Lập trình Web / Ứng dụng Web  
 > **Nền tảng:** ASP.NET Web Forms (.NET Framework 4.7.2), Bootstrap 5, SQL Server
@@ -62,42 +64,31 @@ Theo tài liệu đặc tả **Nhóm 9.docx** (Mục 5):
 
 ---
 
-## 3. CÁCH CHẠY DỰ ÁN TRÊN VISUAL STUDIO
+## 3. Chạy thử bằng Visual Studio
 
-1. Cài Visual Studio 2019/2022 với workload **ASP.NET and web development**, .NET Framework 4.7.2 Developer Pack, SQL Server Express và SQL Server Management Studio (SSMS).
-2. Mở terminal trong thư mục dự án và chạy `git switch main`, sau đó `git pull origin main`.
-3. Trong SSMS, kết nối SQL Server của máy mình bằng Windows Authentication.
-   - Cài lần đầu bằng cách mở `quanlyquancafe.sql` ở thư mục gốc và nhấn **Execute**. Script tạo cơ sở dữ liệu `quanlyquancafe`, 12 bảng và dữ liệu mẫu.
-   - Khi đã có cơ sở dữ liệu phiên bản trước, chạy `migrations/20261111_matkhau_test.sql` để bổ sung cột `MatKhau`. Script cập nhật này có thể chạy lại.
-   - Script cài lần đầu cần cơ sở dữ liệu trống. Nếu đã có dữ liệu đang dùng, chọn script cập nhật.
-4. Trong `N9_QLCAFE/N9_QLCAFE/Web.config`, sửa `Data Source` thành tên server đã kết nối trong SSMS. Mặc định dùng `Data Source=.\SQLEXPRESS;Initial Catalog=quanlyquancafe;Integrated Security=True`.
-5. Mở `N9_QLCAFE/N9_QLCAFE.sln`, khôi phục NuGet packages nếu Visual Studio yêu cầu, build và nhấn **Ctrl+F5**. Mở `Login.aspx` để đăng nhập.
+1. Tải nhánh `main`, giải nén toàn bộ hoặc dùng `git clone`. Mở **N9_QLCAFE.sln** ở thư mục gốc. Nếu Visual Studio yêu cầu chọn dự án khởi động, chọn **N9_QLCAFE**.
+2. Chọn **Debug**, **IIS Express**, nhấn **F5** hoặc **Ctrl+F5**. Có thể chạy **ChayThu.cmd** thay cho việc mở Visual Studio. Nếu máy hỏi chứng chỉ phát triển khi truy cập HTTPS, dùng ChayThu.cmd để thử qua HTTP localhost.
+3. Chờ trang đăng nhập. Lần đầu ứng dụng tự tạo `MocCafe_Nhom9_Demo` trong `(localdb)\MSSQLLocalDB`, tạo các bảng, nạp món, bàn, công thức và kho mẫu. Không cần SSMS, sửa Web.config hoặc chạy SQL thủ công. Các lần sau dữ liệu thử được giữ lại trên máy đó.
 
-Mỗi máy dùng dữ liệu trong SQL Server của máy đó. Tên server có thể là `.\SQLEXPRESS`, `TENMAY\SQLEXPRESS` hoặc tên instance riêng của thành viên.
-
-| Tên đăng nhập | Mật khẩu mẫu | Vai trò |
+| Tài khoản | Mật khẩu thử | Vai trò |
 |---|---|---|
-| `admin` | `admin` | Admin |
+| `admin` | `admin` | Quản trị |
 | `thungan01` | `Test@12345` | Thu ngân |
 | `phache01` | `Test@12345` | Nhân viên |
 
-Cột `taikhoan.MatKhau` hiển thị mật khẩu để nhóm kiểm thử. Người có quyền đọc bảng có thể xem mật khẩu này. Cột được cập nhật khi tạo tài khoản, đặt lại mật khẩu, đổi mật khẩu hoặc đăng nhập thành công. Với tài khoản cũ, mật khẩu gốc được ghi nhận sau khi đăng nhập thành công hoặc quản trị viên đặt lại mật khẩu. Script cập nhật nhận diện hai tài khoản mẫu còn dùng mã băm ban đầu để đặt mật khẩu mẫu `Test@12345`.
+**Yêu cầu trên Windows** — Trong Visual Studio Installer → Modify, kiểm tra **ASP.NET and web development**, **IIS Express**, **.NET Framework 4.7.2 targeting pack / SDK** và **SQL Server Express LocalDB** 2017 trở lên. Nếu báo thiếu MSB3644, cài targeting pack 4.7.2. Nếu báo chưa mở được dữ liệu, kiểm tra LocalDB và chạy lại. Chỉ cài SSMS hoặc bản SQL Server thông thường có thể vẫn thiếu LocalDB. Khi có lỗi đường dẫn, thử giải nén vào thư mục ngắn như `C:\Code\Cafe`.
 
-Kiểm tra tài khoản trong SSMS bằng câu lệnh sau.
+### Thử các chức năng
 
-```sql
-USE quanlyquancafe;
-SELECT TenDangNhap, MatKhau, VaiTro, TrangThaiKhoa
-FROM dbo.taikhoan;
-```
+- Đăng nhập admin, mở **Ca bán & Sổ quỹ** và nhập tiền đầu ca. Sang **Gọi món & Đơn hàng**, chọn Bàn 02 đã có món. Chọn đồ uống, size và topping. Thử **Chia hóa đơn** hoặc **Tách bàn** theo số lượng. Có thể gộp hai bàn có đơn đang mở.
+- Chọn **Tiền mặt + QR**, nhập phần đã nhận, đánh dấu xác nhận rồi bấm **Thanh toán**. Dùng **Mô phỏng nhận tiền QR** để xem hóa đơn và kiểm tra số tiền từng phương thức trong ca. Đây là QR mẫu, không có kết nối tài khoản ngân hàng. Chế độ mô phỏng chỉ được biên dịch cho Debug và giới hạn ở localhost trên dữ liệu thử.
+- Trong **Mã QR bàn**, chọn **Mở menu** trên bàn đang phục vụ. Gửi phiếu rồi vào **Quầy pha chế** để duyệt. Menu bản thử chỉ mở trên cùng máy.
+- Kho mẫu có 3 bánh Tiramisu. Thêm đủ 3 bánh vào đơn, kiểm tra món hết hàng, giảm số lượng hoặc nhập kho để mở bán lại.
+- Mở **Bán khi mất mạng** một lần khi còn kết nối. Dùng chế độ Offline trong DevTools của Chrome hoặc Edge để lưu đơn. Bật lại mạng, giữ trang mở để kiểm tra đồng bộ. Dùng đúng trình duyệt, địa chỉ, cổng và tài khoản cũ.
 
-Luồng bán hàng được thực hiện như sau.
+### Dữ liệu thật
 
-1. Vào **Bàn & Đặt chỗ**, nhấn **Mở bàn & gọi món** trên bàn trống. Với bàn đang phục vụ, nhấn **Xem đơn / Gọi thêm** để tiếp tục đơn hiện tại. Trong màn hình **Bán hàng (POS)** cũng có thể chọn bàn trực tiếp.
-2. Chạm vào ảnh món để thêm một ly. Sửa số lượng hoặc ghi chú và nhấn **Lưu** trên dòng món.
-3. Nhấn **Thanh toán**, kiểm tra các khoản giảm và số tiền cần thu. Khi thu tiền mặt, có thể nhập tiền khách đưa để tính tiền thối.
-4. Sau khi nhận đủ tiền, nhấn **Đã nhận tiền · Hoàn tất**. Hóa đơn được lưu vào lịch sử và bàn trở về trống.
-5. Nếu mở nhầm bàn và đơn còn trống, nhấn **Đóng bàn trống**. Với khách đặt trước, mở lịch đặt để **Xác nhận** và **Nhận bàn** trước khi gọi món.
+Không triển khai cấu hình thử lên Internet. Bản Release bỏ mã khởi tạo dữ liệu và chức năng mô phỏng. Với cơ sở dữ liệu riêng, xem [hướng dẫn vận hành](VAN_HANH.md). Tắt `CafeLocalDemo`, cấu hình kết nối SQL và khai báo các giá trị `CafeQrBank`, `CafeQrAccount`, `CafeQrSubAccount`, `CafeQrAccountHolder`, `SePayWebhookSecretFile` trong cấu hình riêng của máy chủ. Không commit thông tin nhận tiền, bản sao dữ liệu hoặc khóa ký. Nếu dùng `Cafe.local.config` riêng thì file này có phần tử gốc `appSettings` và cần được cấu hình riêng trên từng máy. Webhook thật kiểm tra chữ ký và đối chiếu số tiền trước khi thu.
 
 ---
 
@@ -108,8 +99,8 @@ Luồng bán hàng được thực hiện như sau.
 ### 4.1. Lần đầu tiên lấy code về máy (Clone)
 Mở Terminal / PowerShell / Git Bash tại thư mục muốn lưu dự án:
 ```bash
-git clone https://github.com/levandieu2001/du-an-nhom-web.git
-cd du-an-nhom-web
+git clone https://github.com/le-van-dieu/nhom-webcafe1.git
+cd nhom-webcafe1
 ```
 Sau đó mở file `N9_QLCAFE/N9_QLCAFE.sln` trên Visual Studio và làm việc bình thường.
 

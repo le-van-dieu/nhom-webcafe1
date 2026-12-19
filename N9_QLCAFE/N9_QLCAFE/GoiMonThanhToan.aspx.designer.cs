@@ -1,4 +1,4 @@
-namespace N9_QLCAFE
+﻿namespace N9_QLCAFE
 {
     public partial class GoiMonThanhToan
     {
@@ -17,7 +17,6 @@ namespace N9_QLCAFE
         protected global::System.Web.UI.WebControls.Panel invoicePanel;
         protected global::System.Web.UI.WebControls.DropDownList tables;
         protected global::System.Web.UI.WebControls.DropDownList orders;
-        protected global::System.Web.UI.WebControls.DropDownList drinks;
         protected global::System.Web.UI.WebControls.GridView lines;
         protected global::System.Web.UI.WebControls.GridView history;
         protected global::System.Web.UI.WebControls.GridView invoiceLines;

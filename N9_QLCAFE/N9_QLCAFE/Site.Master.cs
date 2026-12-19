@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -14,7 +14,9 @@ namespace N9_QLCAFE
         protected string AccountRole { get; private set; }
         protected string EmployeeName { get; private set; }
         protected string AvatarUrl { get; private set; }
-        internal bool CanManageBusiness => AccountRole == "Admin" || AccountRole == "QuanLy";
+        protected internal bool CanManageBusiness => AccountRole == "Admin" || AccountRole == "QuanLy";
+
+        protected internal bool CanCollect => CanManageBusiness || AccountRole == "ThuNgan";
 
         protected internal static string HomeFor(string role)
         {
@@ -25,6 +27,7 @@ namespace N9_QLCAFE
         {
             switch (page.ToLowerInvariant())
             {
+                case "khachhang.aspx": return CanCollect;
                 case "default.aspx": return AccountRole == "Admin" || AccountRole == "QuanLy";
                 case "nhanvientaikhoan.aspx":
                 case "kiemthunghiemthu.aspx": return AccountRole == "Admin";
@@ -39,7 +42,7 @@ namespace N9_QLCAFE
             AccountName = Context.User.Identity.IsAuthenticated ? Context.User.Identity.Name : null;
             var rows = AccountName == null ? null : CafeData.Query(@"SELECT t.VaiTro,t.MaNhanVien,n.HoTen
                 FROM taikhoan t JOIN nhanvien n ON n.MaNhanVien=t.MaNhanVien
-                WHERE t.TenDangNhap=@name AND t.TrangThaiKhoa=0 AND n.TrangThaiLamViec=N'DangLamViec'",
+                WHERE t.TenDangNhap=@name AND t.DoiMatKhau=0 AND t.TrangThaiKhoa=0 AND n.TrangThaiLamViec=N'DangLamViec'",
                 CafeData.Arg("@name", AccountName));
             if (rows == null || rows.Rows.Count != 1)
             {
@@ -72,9 +75,9 @@ namespace N9_QLCAFE
             var next = Request.Form["newPassword"] ?? "";
             var confirm = Request.Form["confirmPassword"] ?? "";
             var rows = CafeData.Query("SELECT MatKhauHash FROM taikhoan WHERE TenDangNhap=@name", CafeData.Arg("@name", AccountName));
-            if (next.Length < 8 || next.Length > 256 || next != confirm)
+            if (string.IsNullOrWhiteSpace(next) || current == next || next.Length < 12 || next.Length > 256 || next != confirm)
             {
-                passwordMessage.Text = "Mật khẩu mới cần từ 8 đến 256 ký tự và trùng với phần xác nhận.";
+                passwordMessage.Text = "Mật khẩu mới cần từ 12 đến 256 ký tự và trùng với phần xác nhận.";
             }
             else if (rows.Rows.Count != 1 || !CafeData.VerifyPassword(current, (string)rows.Rows[0][0]))
             {
@@ -82,10 +85,9 @@ namespace N9_QLCAFE
             }
             else
             {
-                int updated = CafeData.Execute(@"UPDATE taikhoan SET MatKhauHash=@next,MatKhau=@plain
+                int updated = CafeData.Execute(@"UPDATE taikhoan SET MatKhauHash=@next,DoiMatKhau=0
                     WHERE TenDangNhap=@name AND MatKhauHash=@previous",
                     CafeData.Arg("@next", CafeData.HashPassword(next)), CafeData.Arg("@name", AccountName),
-                    CafeData.Arg("@plain", next),
                     CafeData.Arg("@previous", rows.Rows[0][0]));
                 passwordMessage.Text = updated == 1 ? "Đã đổi mật khẩu." : "Mật khẩu vừa thay đổi. Vui lòng thử lại.";
             }
@@ -124,6 +126,12 @@ namespace N9_QLCAFE
             {
                 passwordMessage.Text = "Định dạng ảnh không hợp lệ. Chỉ hỗ trợ JPG, PNG hoặc WEBP.";
                 passwordMessage.Visible = true;
+                return;
+            }
+            if (!CafeLog.IsImage(fuAvatar.PostedFile.InputStream,ext))
+            {
+                passwordMessage.Text="Nội dung ảnh không hợp lệ.";
+                passwordMessage.Visible=true;
                 return;
             }
             if (fuAvatar.PostedFile.ContentLength > 2 * 1024 * 1024)

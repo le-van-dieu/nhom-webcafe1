@@ -1,4 +1,4 @@
-<%@ Page Title="Quản lý Bàn & Đặt bàn" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="BanVaDatBan.aspx.cs" Inherits="N9_QLCAFE.BanVaDatBan" %>
+﻿<%@ Page Title="Quản lý Bàn & Đặt bàn" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="BanVaDatBan.aspx.cs" Inherits="N9_QLCAFE.BanVaDatBan" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="HeadContent" runat="server">
     <style>
@@ -140,13 +140,13 @@
             </ul>
 
             <div class="d-flex flex-wrap gap-2">
-                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalKhuVuc">
+                <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalKhuVuc" <%: CanEditTables ? "" : "hidden" %>>
                     <i class="bi bi-layers me-1"></i>Khu vực
                 </button>
                 <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalChuyenBan">
                     <i class="bi bi-arrow-left-right me-1"></i>Chuyển bàn
                 </button>
-                <asp:LinkButton runat="server" CssClass="btn btn-sm btn-outline-primary" OnClick="NewTable">
+                <asp:LinkButton runat="server" CssClass="btn btn-sm btn-outline-primary" OnClick="NewTable" ID="newTableLink">
                     <i class="bi bi-plus-square me-1"></i>Thêm bàn
                 </asp:LinkButton>
                 <asp:LinkButton runat="server" CssClass="btn btn-sm btn-primary" OnClick="NewReservation">
@@ -231,8 +231,8 @@
                                                     <div class="d-none">
                                                         <asp:LinkButton ID="lnkOpen" runat="server" CommandArgument='<%# Eval("MaBan") %>' OnClick="OpenTable" Visible='<%# Eval("TrangThai").ToString() != "DaDat" %>'>Open</asp:LinkButton>
                                                         <asp:LinkButton ID="lnkReceive" runat="server" CommandArgument='<%# Eval("MaDatBan") %>' OnClick="btnNhanBan_Click" Visible='<%# Eval("TrangThai").ToString() == "DaDat" %>'>Receive</asp:LinkButton>
-                                                        <asp:LinkButton ID="lnkEdit" runat="server" CommandArgument='<%# Eval("MaBan") %>' OnClick="EditTable">Edit</asp:LinkButton>
-                                                        <asp:LinkButton ID="lnkDelete" runat="server" CommandArgument='<%# Eval("MaBan") %>' OnClick="btnXoaBan_Click" Visible='<%# Eval("TrangThai").ToString() == "Trong" %>'>Delete</asp:LinkButton>
+                                                        <asp:LinkButton ID="lnkEdit" runat="server" CommandArgument='<%# Eval("MaBan") %>' OnClick="EditTable" Visible='<%# CanEditTables %>'>Edit</asp:LinkButton>
+                                                        <asp:LinkButton ID="lnkDelete" runat="server" CommandArgument='<%# Eval("MaBan") %>' OnClick="btnXoaBan_Click" Visible='<%# CanEditTables && Eval("TrangThai").ToString() == "Trong" %>'>Delete</asp:LinkButton>
                                                     </div>
                                                 </div>
                                             </ItemTemplate>

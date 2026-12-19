@@ -488,7 +488,7 @@
                     <div class="row g-3 align-items-start">
                         <div class="col-md-4">
                             <div class="position-relative rounded-4 overflow-hidden border bg-light d-flex align-items-center justify-content-center" style="aspect-ratio:1/1;">
-                                <img id="imgDrinkPreview" src="Content/moc-logo.svg" alt="Preview" style="width:100%;height:100%;object-fit:cover;" />
+                                <img id="imgDrinkPreview" src="Content/moc-logo-v2.svg" alt="Preview" style="width:100%;height:100%;object-fit:cover;" />
                                 <label for="<%= fuHinhAnh.ClientID %>" class="btn btn-sm btn-light rounded-circle shadow-sm position-absolute" style="bottom:10px;right:10px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;" title="Chọn ảnh đồ uống">
                                     <i class="bi bi-camera text-dark"></i>
                                 </label>

@@ -1,4 +1,4 @@
-<%@ Page Title="Tổng quan" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Default.aspx.cs" Inherits="N9_QLCAFE._Default" %>
+﻿<%@ Page Title="Tổng quan" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Default.aspx.cs" Inherits="N9_QLCAFE._Default" %>
 <asp:Content runat="server" ContentPlaceHolderID="HeadContent">
     <style>
         @media print { .app-sidebar, .app-topbar, footer, .report-actions, .moc-banner { display: none !important; } .app-main { margin: 0 !important; } }
@@ -45,7 +45,7 @@
             <div class="kpi-pastel kpi-mint">
                 <div class="kpi-icon-box"><i class="bi bi-cash-coin"></i></div>
                 <div>
-                    <div class="kpi-label">Doanh thu hôm nay</div>
+                    <div class="kpi-label">Doanh thu trước hoàn hôm nay</div>
                     <div class="kpi-value"><%: TodayRevenue.ToString("N0") %> đ</div>
                     <div class="kpi-sub">↑ Cập nhật theo hóa đơn</div>
                 </div>
@@ -89,11 +89,11 @@
 
     <!-- MIDDLE ROW: 7-DAY REVENUE + ORDER STATS + QUICK ACTIONS -->
     <div class="row g-3 mb-3">
-        <!-- Doanh thu 7 ngày gần nhất -->
+        <!-- Doanh thu trước hoàn · 7 ngày -->
         <div class="col-lg-5">
             <div class="moc-card p-3 h-100">
                 <div class="moc-card-header">
-                    <h2 class="moc-card-title">Doanh thu 7 ngày gần nhất</h2>
+                    <h2 class="moc-card-title">Doanh thu trước hoàn · 7 ngày</h2>
                     <a href="Default.aspx?view=report" class="small fw-semibold text-primary">Chi tiết →</a>
                 </div>
                 <% decimal axisMax = Max7Days > 0 ? Max7Days : 10000000m; %>
@@ -258,8 +258,8 @@
                             <% } %>
                             <% foreach (System.Data.DataRow ord in RecentOrders.Rows) {
                                 string st = Convert.ToString(ord["TrangThaiDon"]);
-                                string pillCls = st == "DaThanhToan" ? "status-success" : (st == "DangPhucVu" ? "status-info" : "status-danger");
-                                string pillTxt = st == "DaThanhToan" ? "Hoàn thành" : (st == "DangPhucVu" ? "Đang phục vụ" : "Hủy");
+                                string pillCls = st == "DaThanhToan" ? "status-success" : (st == "DangPhucVu" || st == "DaGop" ? "status-info" : "status-danger");
+                                string pillTxt = st == "DaThanhToan" ? "Hoàn thành" : (st == "DangPhucVu" ? "Đang phục vụ" : st == "DaGop" ? "Đã gộp" : "Hủy");
                             %>
                             <tr>
                                 <td class="fw-semibold"><%: ord["MaDonHang"] %></td>
@@ -332,7 +332,7 @@
             <div class="col-md-4">
                 <div class="kpi-pastel kpi-mint">
                     <div class="kpi-icon-box"><i class="bi bi-cash-stack"></i></div>
-                    <div><div class="kpi-label">Doanh thu kỳ</div><div class="kpi-value"><%: Revenue.ToString("N0") %> đ</div></div>
+                    <div><div class="kpi-label">Doanh thu trước hoàn</div><div class="kpi-value"><%: Revenue.ToString("N0") %> đ</div></div>
                 </div>
             </div>
             <div class="col-md-4">

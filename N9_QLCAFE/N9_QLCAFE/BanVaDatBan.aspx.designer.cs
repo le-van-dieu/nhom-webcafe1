@@ -36,5 +36,6 @@ namespace N9_QLCAFE
         protected global::System.Web.UI.WebControls.DropDownList ddlBanDatTruoc;
         protected global::System.Web.UI.WebControls.TextBox txtGhiChuDat;
         protected global::System.Web.UI.WebControls.Button btnLuuDatBan;
+        protected global::System.Web.UI.WebControls.LinkButton newTableLink;
     }
 }

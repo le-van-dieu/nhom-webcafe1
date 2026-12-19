@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
@@ -11,8 +11,10 @@ namespace N9_QLCAFE
     {
         private string strConn = ConfigurationManager.ConnectionStrings["quanlyquancafeConnectionString"].ConnectionString;
 
+        protected bool CanEditTables => ((SiteMaster)Master).CanManageBusiness;
         protected void Page_Load(object sender, EventArgs e)
         {
+            newTableLink.Visible = CanEditTables;
             if (!IsPostBack)
             {
                 txtNgayXemLich.Text = DateTime.Now.ToString("yyyy-MM-dd");
@@ -27,7 +29,7 @@ namespace N9_QLCAFE
                         using (SqlCommand cmd = new SqlCommand("SELECT NgayGioDenDuKien FROM datban WHERE MaDatBan = @id", conn))
                         {
                             cmd.Parameters.AddWithValue("@id", reservation);
-                            conn.Open();
+                            conn.Open(); CafeData.SetActor(conn);
                             object objDate = cmd.ExecuteScalar();
                             if (objDate != null)
                             {
@@ -58,7 +60,7 @@ namespace N9_QLCAFE
             {
                 using (SqlConnection conn = new SqlConnection(strConn))
                 {
-                    conn.Open();
+                    conn.Open(); CafeData.SetActor(conn);
 
                     using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM banan", conn))
                     {
@@ -94,7 +96,7 @@ namespace N9_QLCAFE
             }
             catch (Exception ex)
             {
-                HienThongBao("Lỗi thống kê: " + ex.Message, false);
+                HienThongBao("Lỗi thống kê: " + CafeLog.Error(ex), false);
             }
         }
 
@@ -135,7 +137,7 @@ namespace N9_QLCAFE
             }
             catch (Exception ex)
             {
-                HienThongBao("Lỗi tải khu vực: " + ex.Message, false);
+                HienThongBao("Lỗi tải khu vực: " + CafeLog.Error(ex), false);
             }
         }
 
@@ -228,7 +230,7 @@ namespace N9_QLCAFE
             }
             catch (Exception ex)
             {
-                HienThongBao("Lỗi tải lịch đặt bàn: " + ex.Message, false);
+                HienThongBao("Lỗi tải lịch đặt bàn: " + CafeLog.Error(ex), false);
             }
         }
 
@@ -259,7 +261,7 @@ namespace N9_QLCAFE
         {
             using (SqlConnection conn = new SqlConnection(strConn))
             {
-                conn.Open();
+                conn.Open(); CafeData.SetActor(conn);
 
                 using (SqlCommand cmd = new SqlCommand("SELECT MaBan, TenBan FROM banan WHERE TrangThai = 'DangPhucVu'", conn))
                 {
@@ -299,7 +301,7 @@ namespace N9_QLCAFE
 
             using (SqlConnection conn = new SqlConnection(strConn))
             {
-                conn.Open();
+                conn.Open(); CafeData.SetActor(conn);
                 using (SqlCommand cmdCheck = new SqlCommand("SELECT MaDonHang FROM donhang WHERE MaBan = @MaBan AND TrangThaiDon = 'DangPhucVu'", conn))
                 {
                     cmdCheck.Parameters.AddWithValue("@MaBan", maBan);
@@ -338,7 +340,7 @@ namespace N9_QLCAFE
                         catch (Exception ex)
                         {
                             trans.Rollback();
-                            HienThongBao("Lỗi mở đơn bàn: " + ex.Message, false);
+                            HienThongBao("Lỗi mở đơn bàn: " + CafeLog.Error(ex), false);
                             return;
                         }
                     }
@@ -351,6 +353,7 @@ namespace N9_QLCAFE
         // LƯU BÀN MỚI HOẶC CẬP NHẬT
         protected void btnLuuBanMoi_Click(object sender, EventArgs e)
         {
+            if (!CanEditTables) throw new System.Web.HttpException(403, "Chỉ quản lý được sửa sơ đồ bàn.");
             string tenBan = txtTenBanMoi.Text.Trim();
             string maKV = ddlKhuVucThemBan.SelectedValue;
             int soGhe;
@@ -379,7 +382,7 @@ namespace N9_QLCAFE
                         cmd.Parameters.AddWithValue("@editId", editId);
                     }
 
-                    conn.Open();
+                    conn.Open(); CafeData.SetActor(conn);
                     int kq = cmd.ExecuteNonQuery();
                     if (kq > 0)
                     {
@@ -394,13 +397,14 @@ namespace N9_QLCAFE
 
         protected void EditTable(object sender, EventArgs e)
         {
+            if (!CanEditTables) throw new System.Web.HttpException(403, "Chỉ quản lý được sửa sơ đồ bàn.");
             int id = int.Parse(((LinkButton)sender).CommandArgument);
             using (SqlConnection conn = new SqlConnection(strConn))
             {
                 using (SqlCommand cmd = new SqlCommand("SELECT TenBan, SoGhe, MaKhuVuc FROM banan WHERE MaBan = @id", conn))
                 {
                     cmd.Parameters.AddWithValue("@id", id);
-                    conn.Open();
+                    conn.Open(); CafeData.SetActor(conn);
                     using (SqlDataReader rd = cmd.ExecuteReader())
                     {
                         if (rd.Read())
@@ -419,6 +423,7 @@ namespace N9_QLCAFE
 
         protected void NewTable(object sender, EventArgs e)
         {
+            if (!CanEditTables) throw new System.Web.HttpException(403, "Chỉ quản lý được sửa sơ đồ bàn.");
             ViewState.Remove("EditTable");
             btnLuuBanMoi.Text = "Lưu Bàn Mới";
             txtTenBanMoi.Text = "";
@@ -428,12 +433,13 @@ namespace N9_QLCAFE
 
         protected void btnXoaBan_Click(object sender, EventArgs e)
         {
+            if (!CanEditTables) throw new System.Web.HttpException(403, "Chỉ quản lý được sửa sơ đồ bàn.");
             LinkButton btn = (LinkButton)sender;
             string maBan = btn.CommandArgument;
 
             using (SqlConnection conn = new SqlConnection(strConn))
             {
-                conn.Open();
+                conn.Open(); CafeData.SetActor(conn);
                 using (SqlCommand cmdCheck = new SqlCommand("SELECT COUNT(*) FROM donhang WHERE MaBan = @MaBan", conn))
                 {
                     cmdCheck.Parameters.AddWithValue("@MaBan", maBan);
@@ -472,23 +478,24 @@ namespace N9_QLCAFE
 
             using (SqlConnection conn = new SqlConnection(strConn))
             {
-                conn.Open();
+                conn.Open(); CafeData.SetActor(conn);
                 SqlTransaction trans = conn.BeginTransaction();
                 try
                 {
-                    using (SqlCommand cmd1 = new SqlCommand("UPDATE banan SET TrangThai = 'Trong' WHERE MaBan = @MaCu", conn, trans))
-                    {
-                        cmd1.Parameters.AddWithValue("@MaCu", maBanCu);
-                        cmd1.ExecuteNonQuery();
-                    }
-
-                    using (SqlCommand cmd2 = new SqlCommand("UPDATE banan SET TrangThai = 'DangPhucVu' WHERE MaBan = @MaMoi", conn, trans))
-                    {
-                        cmd2.Parameters.AddWithValue("@MaMoi", maBanMoi);
-                        cmd2.ExecuteNonQuery();
-                    }
-
-                    using (SqlCommand cmd3 = new SqlCommand("UPDATE donhang SET MaBan = @MaMoi WHERE MaBan = @MaCu AND TrangThaiDon = 'DangPhucVu'", conn, trans))
+                    using (SqlCommand cmd3 = new SqlCommand(@"
+                        DECLARE @don varchar(30),@lock int;
+                        SELECT @lock=MaBan FROM banan WITH(UPDLOCK,HOLDLOCK) WHERE MaBan IN (@MaCu,@MaMoi) ORDER BY MaBan;
+                        SELECT @don=MaDonHang FROM donhang WITH(UPDLOCK,HOLDLOCK) WHERE MaBan=@MaCu AND TrangThaiDon='DangPhucVu';
+                        IF @don IS NULL OR NOT EXISTS(SELECT 1 FROM banan WHERE MaBan=@MaMoi AND TrangThai='Trong')
+                            OR EXISTS(SELECT 1 FROM donhang WHERE MaBan=@MaMoi AND TrangThaiDon='DangPhucVu')
+                            OR EXISTS(SELECT 1 FROM datban WHERE MaBan=@MaMoi AND TrangThaiDat='DaXacNhan' AND NgayGioDenDuKien BETWEEN GETDATE() AND DATEADD(hour,2,GETDATE()))
+                            THROW 50001,N'Bàn đã thay đổi hoặc sắp có lịch đặt.',1;
+                        IF EXISTS(SELECT 1 FROM GoiTuBan WHERE Don=@don AND TrangThai=0)
+                            OR EXISTS(SELECT 1 FROM donhang WHERE DonGoc=@don AND TrangThaiDon='DangPhucVu')
+                            OR EXISTS(SELECT 1 FROM thanhtoanqr WHERE MaDonHang=@don AND TrangThai='ChoThanhToan' AND (HanThanhToan>GETDATE() OR TienMatGop>0))
+                            THROW 50001,N'Xử lý các phần riêng, phiếu gọi món và QR trước khi chuyển bàn.',1;
+                        UPDATE banan SET TrangThai=IIF(MaBan=@MaCu,'Trong','DangPhucVu') WHERE MaBan IN (@MaCu,@MaMoi);
+                        UPDATE donhang SET MaBan=@MaMoi WHERE MaDonHang=@don;", conn, trans))
                     {
                         cmd3.Parameters.AddWithValue("@MaMoi", maBanMoi);
                         cmd3.Parameters.AddWithValue("@MaCu", maBanCu);
@@ -502,7 +509,7 @@ namespace N9_QLCAFE
                 catch (Exception ex)
                 {
                     trans.Rollback();
-                    HienThongBao("Lỗi chuyển bàn: " + ex.Message, false);
+                    HienThongBao(ex is SqlException && ((SqlException)ex).Number==50001 ? ex.Message : "Lỗi chuyển bàn: " + CafeLog.Error(ex), false);
                 }
             }
         }
@@ -531,7 +538,7 @@ namespace N9_QLCAFE
 
             using (SqlConnection conn = new SqlConnection(strConn))
             {
-                conn.Open();
+                conn.Open(); CafeData.SetActor(conn);
                 SqlTransaction trans = conn.BeginTransaction();
                 try
                 {
@@ -597,7 +604,7 @@ namespace N9_QLCAFE
                 catch (Exception ex)
                 {
                     trans.Rollback();
-                    HienThongBao("Lỗi lưu đặt bàn: " + ex.Message, false);
+                    HienThongBao("Lỗi lưu đặt bàn: " + CafeLog.Error(ex), false);
                 }
             }
         }
@@ -626,7 +633,7 @@ namespace N9_QLCAFE
                 using (SqlCommand cmd = new SqlCommand(sql, conn))
                 {
                     cmd.Parameters.AddWithValue("@id", id);
-                    conn.Open();
+                    conn.Open(); CafeData.SetActor(conn);
                     using (SqlDataReader rd = cmd.ExecuteReader())
                     {
                         if (rd.Read())
@@ -673,7 +680,7 @@ namespace N9_QLCAFE
             int id = int.Parse(button.CommandArgument);
             using (SqlConnection conn = new SqlConnection(strConn))
             {
-                conn.Open();
+                conn.Open(); CafeData.SetActor(conn);
                 SqlTransaction trans = conn.BeginTransaction();
                 try
                 {
@@ -716,7 +723,7 @@ namespace N9_QLCAFE
                 catch (Exception ex)
                 {
                     trans.Rollback();
-                    HienThongBao("Lỗi cập nhật: " + ex.Message, false);
+                    HienThongBao("Lỗi cập nhật: " + CafeLog.Error(ex), false);
                 }
             }
         }
@@ -724,6 +731,7 @@ namespace N9_QLCAFE
         // THÊM KHU VỰC
         protected void btnLuuKhuVucMoi_Click(object sender, EventArgs e)
         {
+            if (!CanEditTables) throw new System.Web.HttpException(403, "Chỉ quản lý được sửa sơ đồ bàn.");
             string tenKV = txtTenKhuVucMoi.Text.Trim();
             if (string.IsNullOrEmpty(tenKV))
             {
@@ -738,7 +746,7 @@ namespace N9_QLCAFE
                 {
                     cmd.Parameters.AddWithValue("@Ten", tenKV);
                     cmd.Parameters.AddWithValue("@GhiChu", txtGhiChuKhuVuc.Text.Trim());
-                    conn.Open();
+                    conn.Open(); CafeData.SetActor(conn);
                     cmd.ExecuteNonQuery();
                     HienThongBao("Thêm khu vực mới thành công!", true);
                     txtTenKhuVucMoi.Text = "";

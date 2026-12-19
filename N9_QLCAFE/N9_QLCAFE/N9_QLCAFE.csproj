@@ -1,5 +1,4 @@
-<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props" Condition="Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" />
+﻿<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -63,11 +62,6 @@
     <Reference Include="System.EnterpriseServices" />
   </ItemGroup>
   <ItemGroup>
-    <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform">
-      <HintPath>..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\lib\net45\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
-    </Reference>
-  </ItemGroup>
-  <ItemGroup>
     <Content Include="Content\bootstrap-grid.css" />
     <Content Include="Content\bootstrap-grid.min.css" />
     <Content Include="Content\bootstrap-grid.rtl.css" />
@@ -89,6 +83,17 @@
     <Content Include="Default.aspx" />
     <Content Include="DoUong.aspx" />
     <Content Include="GoiMonThanhToan.aspx" />
+    <Content Include="SePayWebhook.ashx" />
+    <Content Include="SePayStatus.ashx" />
+    <Content Include="Content\moc-*" />
+    <Content Include="Hinhanh\*.jpg;Hinhanh\*.png;Hinhanh\*.webp;Hinhanh\*.jpeg;Hinhanh\*.gif" />
+    <Content Include="VanHanh.aspx" />
+    <Content Include="MenuBan.aspx" />
+    <Content Include="CafeOps.ashx" />
+    <Content Include="Scripts\qrcode.js" />
+    <Content Include="Scripts\cafe-ops.js" />
+    <Content Include="Content\van-hanh.css" />
+    <Content Include="Global.asax" />
     <Content Include="KhachHang.aspx" />
     <Content Include="KiemThuNghiemThu.aspx" />
     <Content Include="Login.aspx" />
@@ -160,6 +165,19 @@
       <DependentUpon>NhanVienTaiKhoan.aspx</DependentUpon>
     </Compile>
     <Compile Include="CafeData.cs" />
+    <Compile Include="CafeOps.cs" />
+    <Compile Include="CafeSales.cs" />
+    <Content Include="Scripts\cafe-sales.js" />
+    <Content Include="Content\cafe-sales.css" />
+    <Content Include="BanOffline.html" />
+    <Content Include="cafe-sw.js" />
+    <Compile Include="CafeLog.cs" />
+    <Compile Include="SePayWebhook.ashx.cs">
+      <DependentUpon>SePayWebhook.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="SePayStatus.ashx.cs">
+      <DependentUpon>SePayStatus.ashx</DependentUpon>
+    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Site.Master.cs">
       <DependentUpon>Site.Master</DependentUpon>
@@ -186,7 +204,7 @@
     <Content Include="Content\bootstrap-grid.rtl.css.map" />
     <Content Include="Content\bootstrap-grid.min.css.map" />
     <Content Include="Content\bootstrap-grid.css.map" />
-    <None Include="packages.config" />
+    <Compile Include="CafeDemo.cs" />
     <Content Include="Scripts\bootstrap.min.js.map" />
     <Content Include="Scripts\bootstrap.js.map" />
     <Content Include="Scripts\bootstrap.esm.min.js.map" />
@@ -207,6 +225,12 @@
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
+  <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+    <EmbeddedResource Include="..\..\quanlyquancafe.sql"><LogicalName>MocCafe.Schema.sql</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="..\..\migrations\20261219_operations.sql"><LogicalName>MocCafe.Operations.sql</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="..\..\migrations\20261219_sales.sql"><LogicalName>MocCafe.Sales.sql</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="..\..\tools\Demo.sql"><LogicalName>MocCafe.Demo.sql</LogicalName></EmbeddedResource>
+  </ItemGroup>
   <ProjectExtensions>
     <VisualStudio>
       <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
@@ -225,12 +249,6 @@
       </FlavorProperties>
     </VisualStudio>
   </ProjectExtensions>
-  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
-    <PropertyGroup>
-      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
-    </PropertyGroup>
-    <Error Condition="!Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props'))" />
-  </Target>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">
